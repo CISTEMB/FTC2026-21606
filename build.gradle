@@ -23,6 +23,20 @@ allprojects {
     repositories {
         mavenCentral()
         google()
+        maven { url = "https://maven.firstinspires.org/repository/ftc-sdk/" }
+    }
+
+    configurations.all {
+        resolutionStrategy {
+            force 'org.firstinspires.ftc:RobotCore:12.0.0'
+            force 'org.firstinspires.ftc:Hardware:12.0.0'
+            force 'org.firstinspires.ftc:FtcCommon:12.0.0'
+            force 'org.firstinspires.ftc:Inspection:12.0.0'
+            force 'org.firstinspires.ftc:Blocks:12.0.0'
+            force 'org.firstinspires.ftc:RobotServer:12.0.0'
+            force 'org.firstinspires.ftc:OnBotJava:12.0.0'
+            force 'org.firstinspires.ftc:Vision:12.0.0'
+        }
     }
 }
 

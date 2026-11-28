@@ -34,13 +34,26 @@ public abstract class TeleOp extends RobotBase {
 
 
         drive.setDefaultCommand(drive.driveWithGamepad(gamepad1));
+        turret.setDefaultCommand(visionAlign());
+        intake.setDefaultCommand(intake.in());
 
 
         // Gamepad 1
 
         commandGamepad1.back().whenPressed(drive.setForward());
+        commandGamepad1.leftBumper().whileHeld(IntakeOut());
+        
+        commandGamepad1.dpadUp().whenPressed(ramp.up());
+        commandGamepad1.dpadDown().whenPressed(ramp.down());
+        commandGamepad1.dpadLeft().whenPressed(ramp.middle());
+        commandGamepad1.rightBumper().whileHeld(AutoShoot());
+
 
         // Gamepad 2
+        commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
+        commandGamepad2.leftBumper().whileHeld(shooter.setRPM(3515));
+        commandGamepad2.x().whileHeld(feeder.in());
+
 
     }
 }

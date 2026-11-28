@@ -3,16 +3,8 @@ apply plugin: 'com.android.application'
 //
 // build.gradle in TeamCode
 //
-// Most of the definitions for building your module reside in a common, shared
-// file 'build.common.gradle'. Being factored in this way makes it easier to
-// integrate updates to the FTC into your code. If you really need to customize
-// the build definitions, you can place those customizations in this file, but
-// please think carefully as to whether such customizations are really necessary
-// before doing so.
 
-// Custom definitions may go here
-
-// Include common definitions from above.
+// Include common definitions.
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
@@ -24,9 +16,25 @@ android {
     }
 }
 
+configurations.all {
+    resolutionStrategy {
+        force 'org.firstinspires.ftc:RobotCore:12.0.0'
+        force 'org.firstinspires.ftc:Hardware:12.0.0'
+        force 'org.firstinspires.ftc:FtcCommon:12.0.0'
+        force 'org.firstinspires.ftc:Inspection:12.0.0'
+        force 'org.firstinspires.ftc:Blocks:12.0.0'
+        force 'org.firstinspires.ftc:RobotServer:12.0.0'
+        force 'org.firstinspires.ftc:OnBotJava:12.0.0'
+        force 'org.firstinspires.ftc:Vision:12.0.0'
+    }
+}
+
 dependencies {
     implementation project(':FtcRobotController')
-        implementation "org.solverslib:core:0.3.4"
-        implementation "org.solverslib:pedroPathing:0.3.4"
+    implementation("org.solverslib:core:0.3.4") {
+        exclude group: 'org.firstinspires.ftc'
     }
-
+    implementation("org.solverslib:pedroPathing:0.3.4") {
+        exclude group: 'org.firstinspires.ftc'
+    }
+}

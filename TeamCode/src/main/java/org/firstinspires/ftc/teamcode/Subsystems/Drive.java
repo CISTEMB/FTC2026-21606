@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -10,93 +8,81 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.FunctionalCommand;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import lombok.val;
 
 public class Drive extends SubsystemBase {
-    // Field Centric Constants
-
-    //Hardware
     private final Follower follower;
-    private Telemetry telemetry;
-    public Follower getFollower(){
+    private final Telemetry telemetry;
+    private double headingOffset_Rad = 0.0;
+
+    public Drive(HardwareMap hw, Telemetry telemetry) {
+        this.follower = Constants.create(hw);
+        this.telemetry = telemetry;
+    }
+
+    public Follower getFollower() {
         return follower;
     }
-    private double headingOffset_Rad;
-    public void setHeadingOffset(double radians){
-        headingOffset_Rad = radians;
 
-    }
-    public Drive(HardwareMap hw, Telemetry telemetry){
-        follower = Constants.create(hardwareMap);
-        this.telemetry = telemetry;
+    public void setHeadingOffset(double radians) {
+        headingOffset_Rad = radians;
     }
 
     @Override
     public void periodic() {
+        follower.update();
     }
 
-
-
     public Command setForward() {
-        return Commands.runOnce(() -> follower.setHeading(Math.toRadians(90))
-        );}
-//    public Command follow(PathChain pathChain) {
-//        return new FollowPathCommand(this.getFollower(), pathChain).addRequirements(this);
-//    }
+        return Commands.runOnce(() -> follower.setHeading(Math.toRadians(90)));
+    }
 
-    public Command driveWithGamepad
-            (Gamepad gamepad) {
-        double forward = -gamepad.left_stick_y;
-        double strafe = -gamepad.left_stick_x;
-        double turn = -gamepad.right_stick_x;
+    public Command driveWithGamepad(Gamepad gamepad) {
+        return new FunctionalCommand(
+                () -> {}, // init
+                () -> {   // execute
+                    double forward = -gamepad.left_stick_y;
+                    double strafe = -gamepad.left_stick_x;
+                    double turn = -gamepad.right_stick_x;
 
+                    // Deadband to prevent drift spinning
+                    if (Math.abs(forward) < 0.05) forward = 0;
+                    if (Math.abs(strafe) < 0.05) strafe = 0;
+                    if (Math.abs(turn) < 0.05) turn = 0;
 
-        forward *= Math.abs(forward);
-        strafe *= Math.abs(strafe);
-        turn *= Math.abs(turn);
+                    // scaling for smoother fine control
+                    forward *= Math.abs(forward);
+                    strafe *= Math.abs(strafe);
+                    turn *= Math.abs(turn);
 
-
-        if (gamepad.right_trigger > 5) {
-            forward *= 0.25;
-            strafe *= 0.25;
-            turn *= 0.15;
-            telemetry.addData("Drive: SlowModeTrue", true);
-        }
-        else {
-            telemetry.addData("Drive: SlowModeFalse", false);
-        }
-        DrivePowers powers = ManualDrive.fieldCentric(
-                forward,
-                strafe,
-                turn,
-                follower.pose().heading()
-
-        );
-        FunctionalCommand position = new FunctionalCommand(
-                //execute
-                () -> {
-
-                    telemetry.addData("Position", follower.pose());
-                    follower.manual(powers);
-                },
-                //end
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        follower.manual(0, 0, 0);
+                    boolean slowMode = gamepad.right_trigger > 0.5;
+                    if (slowMode) {
+                        forward *= 0.25;
+                        strafe *= 0.25;
+                        turn *= 0.15;
                     }
+
+                    double robotHeading = follower.pose().heading();
+                    
+                    // FIXED: Corrected parameter order (strafe, forward, turn, heading)
+                    DrivePowers powers = ManualDrive.fieldCentric(
+                            strafe,
+                            forward,
+                            turn,
+                            robotHeading + headingOffset_Rad
+                    );
+
+                    ManualDrive.driveOrHold(follower, powers);
+
+                    telemetry.addData("Drive: SlowMode", slowMode);
+                    telemetry.addData("Position", follower.pose());
                 },
-                (interrupted) -> follower.manual(0, 0, 0),
-                () -> false,
+                (interrupted) -> follower.manual(0, 0, 0), // end
+                () -> false, // isFinished
                 this
-
         );
-        return position;
-
     }
 }

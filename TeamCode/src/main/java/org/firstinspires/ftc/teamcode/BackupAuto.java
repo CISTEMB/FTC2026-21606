@@ -1,0 +1,27 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+public abstract class BackupAuto extends AutoBase{
+    @Autonomous(group = "Red", name = "RedBackUpAuto")
+    public static class AutoRedBack extends BackupAuto {
+        @Override
+        public void initialize() {
+            super.initialize();
+            setRedAlliance();
+        }
+    }
+    @Autonomous(group = "Blue", name = "BlueBackupAuto")
+    public static class AutoBlueBack extends BackupAuto {
+        @Override
+        public void initialize(){
+            super.initialize();
+            setBlueAlliance();
+        }
+    }
+
+    @Override
+    protected void configureCommands() {
+    schedule(AutoShoot());
+    }
+}
