@@ -3,7 +3,6 @@ repositories {
     google()
     maven { url = "https://maven.firstinspires.org/repository/ftc-sdk/" }
     maven { url = "https://mymaven.bylazar.com/releases" }
-    maven { url = 'https://repo.dairy.foundation/releases/'}
 }
 
 dependencies {
