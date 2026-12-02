@@ -31,10 +31,10 @@ configurations.all {
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation("org.solverslib:core:0.3.4") {
+    implementation("org.solverslib:core:0.3.6") {
         exclude group: 'org.firstinspires.ftc'
     }
-    implementation("org.solverslib:pedroPathing:0.3.4") {
+    implementation("org.solverslib:pedroPathing:0.3.6") {
         exclude group: 'org.firstinspires.ftc'
     }
 }
