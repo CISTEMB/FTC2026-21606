@@ -20,7 +20,6 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import lombok.val;
 
 public class Turret extends SubsystemBase {
     public static final double gearReduction = 4.5;
