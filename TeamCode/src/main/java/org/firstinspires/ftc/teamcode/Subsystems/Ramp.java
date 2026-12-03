@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 public class Ramp extends SubsystemBase {
     //constants
     public static  final double kDownPose = 0.0;
-    public static final double kMiddlePose = 0.5;
-    public static  final double kUpPose = 1.0;
+    public static final double kMiddlePose = 0.25;
+    public static  final double kUpPose = 0.5;
 
 
     //Hardware
