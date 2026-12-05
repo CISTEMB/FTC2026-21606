@@ -38,32 +38,23 @@ public class Ramp extends SubsystemBase {
     }
 
     public Command up() {
-        return Commands.run(
-                ()-> {
-                    servo.setPosition(kUpPose);
-                    servo2.setPosition(kUpPose);
-                }
-
-
-        );
+        return Commands.run(()-> {
+            servo.setPosition(kUpPose);
+            servo2.setPosition(kUpPose);
+        }, this);
     }
     public Command middle() {
-        return Commands.run(
-                ()-> {
-                    servo.setPosition(kMiddlePose);
-                    servo2.setPosition(kMiddlePose);
-                }
-
-        );
+        return Commands.run(()-> {
+            servo.setPosition(kMiddlePose);
+            servo2.setPosition(kMiddlePose);
+        }, this);
     }
-    public Command down() {
-        return Commands.run(
-                ()-> {
-                    servo.setPosition(kDownPose);
-                    servo2.setPosition(kDownPose);
-                }
 
-        );
-    }
+        public Command down() {
+            return Commands.run(()-> {
+                servo.setPosition(kDownPose);
+                servo2.setPosition(kDownPose);
+            }, this);
+        }
 
 }

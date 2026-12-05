@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.Commands.AnalogTurretCommand;
 
 public abstract class TeleOp extends RobotBase {
     public static Pose startPose;
@@ -51,9 +52,9 @@ public abstract class TeleOp extends RobotBase {
 
         // Gamepad 2
         commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
-        commandGamepad2.leftBumper().whileHeld(shooter.setRPM(3515));
+        commandGamepad2.leftBumper().whileHeld(shooter.setRPM(1900));
         commandGamepad2.x().whileHeld(feeder.in());
-        commandGamepad2.leftBumper().whileHeld(ManualTurret());
+        commandGamepad2.leftBumper().whileHeld(new AnalogTurretCommand(turret, gamepad2));
 
 
     }

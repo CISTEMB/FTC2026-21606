@@ -32,13 +32,15 @@ public class Feeder extends SubsystemBase {
     public Command in() {
         return Commands.runEnd(
                 () -> motor.setPower(1),
-                () -> motor.setPower(0)
+                () -> motor.setPower(0),
+                this
         );
     }
     public Command out() {
         return Commands.runEnd(
                 () -> motor.setPower(-1),
-                () -> motor.setPower(0)
+                () -> motor.setPower(0),
+                this
 
         );
     }

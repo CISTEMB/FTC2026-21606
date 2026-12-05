@@ -25,7 +25,7 @@ public class Shooter extends SubsystemBase {
 
     //Hardware
     private final DcMotorEx motor;
-    private VoltageSensor voltageSensor;
+    private final VoltageSensor voltageSensor;
 
     //State
     private double goalRPM;
@@ -42,11 +42,8 @@ public class Shooter extends SubsystemBase {
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-
         this.telemetry = telemetry;
-
     }
-
 
     public boolean isAtGoalRPM() {
         return Math.abs(percentError) < kAtGoalPercentError;
@@ -61,39 +58,41 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command setRPM(DoubleSupplier rpm) {
-        return Commands.run(
+        return Commands.runEnd(
                 () -> goalRPM = rpm.getAsDouble(),
+                () -> goalRPM = 0,
                 this
         );
+    }
 
+    public Command stop() {
+        return Commands.run(() -> goalRPM = 0, this);
     }
 
     @Override
     public void periodic() {
         //AngularVelocity to RPM
-
-        // 4000 Shooter Revs   1 Motor Revs      1 Min        28 Ticks     1,867 Ticks
-        // ----------------- * --------------- *  ---------- * ---------- = ---------
-        // 1 Minutes           22/12 Shooter Revs    60 Seconds   1 Motors Rev   1 Second
-
-        //PID Controller
         double batteryVolt = voltageSensor.getVoltage();
         double encoderRPM = motor.getVelocity() / 28.0 * 60.0 * (24.0 / 26.0);
 
-        double ffVolts = kStF * goalRPM;
-        double pidError = goalRPM - encoderRPM;
-        percentError = (goalRPM - encoderRPM) / goalRPM;
-        double pidVolts = 0;
-        pidVolts += pidVolts + kStP * pidError;
+        if (Math.abs(goalRPM) > 1) {
+            double ffVolts = kStF * goalRPM;
+            double pidError = goalRPM - encoderRPM;
+            percentError = (goalRPM - encoderRPM) / goalRPM;
+            double pidVolts = kStP * pidError;
 
-
-        double outputVolt = ffVolts + pidVolts;
-        double outputPercent = outputVolt / batteryVolt;
-        motor.setPower(outputPercent);
+            double outputVolt = ffVolts + pidVolts;
+            double outputPercent = batteryVolt > 1.0 ? outputVolt / batteryVolt : 0;
+            motor.setPower(outputPercent);
+            telemetry.addData("Shooter OutputVolts", outputVolt);
+        } else {
+            motor.setPower(0);
+            percentError = 0;
+            goalRPM = 0;
+        }
 
         telemetry.addData("Shooter GoalRPM", goalRPM);
         telemetry.addData("Shooter EncoderRPM", encoderRPM);
-        telemetry.addData("Shooter OutputVolts", outputVolt);
         telemetry.addData("Shooter PercentError", percentError);
         telemetry.addData("Shoot:hasShoot", hasShoot());
     }

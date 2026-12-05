@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -10,8 +9,8 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 
-
 import org.firstinspires.ftc.teamcode.Commands.AlignWithTargetCommand;
+import org.firstinspires.ftc.teamcode.Commands.AnalogTurretCommand;
 import org.firstinspires.ftc.teamcode.Libs.CommandGamepad;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
@@ -26,14 +25,13 @@ import org.firstinspires.ftc.teamcode.Subsystems.Vision;
 
 import java.util.function.DoubleSupplier;
 
-
 @Configurable
 public abstract class RobotBase extends CommandOpMode {
     public static double kTestRPM = 4775;
 
     protected boolean isRed = false;
 
-    //Subsystems
+    // Subsystems
     protected Drive drive;
     protected Intake intake;
     protected Shooter shooter;
@@ -44,17 +42,15 @@ public abstract class RobotBase extends CommandOpMode {
     protected Turret turret;
     protected Ramp ramp;
 
-    //Operator Interface
+    // Operator Interface
     protected CommandGamepad commandGamepad1;
     protected CommandGamepad commandGamepad2;
 
-    //Helpers
-
+    // Helpers
     protected JoinedTelemetry joinedTelemetry;
 
     @Override
     public void initialize() {
-
         commandGamepad1 = new CommandGamepad(gamepad1);
         commandGamepad2 = new CommandGamepad(gamepad2);
 
@@ -73,7 +69,6 @@ public abstract class RobotBase extends CommandOpMode {
         turret = new Turret(hardwareMap, joinedTelemetry);
         ramp = new Ramp(hardwareMap, joinedTelemetry);
 
-
         configureCommands();
     }
 
@@ -84,7 +79,6 @@ public abstract class RobotBase extends CommandOpMode {
         super.run();
         joinedTelemetry.update();
     }
-
 
     public void setRedAlliance() {
         vision.setPipeline(Vision.Pipeline.kRedOnly);
@@ -97,17 +91,24 @@ public abstract class RobotBase extends CommandOpMode {
         drive.setHeadingOffset(Math.toRadians(180));
         isRed = false;
     }
+
     // Commands
+    
+    /**
+     * Combines turret tracking and shooter RPM control.
+     */
     public Command visionAlign(DoubleSupplier rpmSupplier) {
-        return Commands.deadline(
-                new AlignWithTargetCommand(turret, vision, joinedTelemetry),
+        return Commands.parallel(
+                turretTrack(),
                 shooter.setRPM(rpmSupplier)
         );
     }
-    public Command ManualTurret(){
-        return Commands.run(
-        new AlignWithTargetCommand(turret, gamepad2)
-                );
+
+    /**
+     * Turret-only tracking command. Prevents contention with independent shooter controls.
+     */
+    public Command turretTrack() {
+        return new AlignWithTargetCommand(turret, vision, joinedTelemetry);
     }
 
     public Command IntakeOut() {
@@ -116,10 +117,8 @@ public abstract class RobotBase extends CommandOpMode {
                 feeder.out());
     }
 
-
     private double latchedRPM;
     private double latchedDistance;
-
 
     public Command AutoShoot() {
         return Commands.sequence(
@@ -133,7 +132,6 @@ public abstract class RobotBase extends CommandOpMode {
                     if (rpm < 0.1) {
                         return latchedRPM;
                     }
-
                     latchedRPM = rpm;
                     return latchedRPM;
                 }),

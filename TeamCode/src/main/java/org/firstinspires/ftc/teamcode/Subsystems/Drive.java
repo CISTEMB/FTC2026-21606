@@ -58,6 +58,11 @@ public class Drive extends SubsystemBase {
                     strafe *= Math.abs(strafe);
                     turn *= Math.abs(turn);
 
+                    // Deadband to prevent drift spinning
+                    if (Math.abs(forward) < 0.05) forward = 0;
+                    if (Math.abs(strafe) < 0.05) strafe = 0;
+                    if (Math.abs(turn) < 0.05) turn = 0;
+
                     boolean slowMode = gamepad.right_trigger > 0.5;
                     if (slowMode) {
                         forward *= 0.25;

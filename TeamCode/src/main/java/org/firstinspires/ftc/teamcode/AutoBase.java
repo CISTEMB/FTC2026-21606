@@ -7,6 +7,10 @@ public abstract class AutoBase extends RobotBase {
 
     protected static final PoseFactory DEGREE_POSES = PoseFactory.degrees();
 
+    public AutoBase() {
+        this.isRed = this.getClass().getSimpleName().toLowerCase().contains("red");
+    }
+
     @Override
     public void run() {
         super.run();
@@ -38,7 +42,7 @@ public abstract class AutoBase extends RobotBase {
     }
 
     protected double flipAngle(double degrees) {
-        double flippedDegrees = isRed ? (180.0 - degrees) : degrees;
+        double flippedDegrees = isRed ? (degrees + 180.0) : degrees;
         return Math.toRadians(flippedDegrees);
     }
 }
