@@ -14,7 +14,7 @@ public class Ramp extends SubsystemBase {
     //constants
     public static  double kDownPose = 0.75;
     public static double kMiddlePose = 0.6;
-    public static  double kUpPose = 0.45;
+    public static  double kUpPose = 0.3;
 
 
     //Hardware
