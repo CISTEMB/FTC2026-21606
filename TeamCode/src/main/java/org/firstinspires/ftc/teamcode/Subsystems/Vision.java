@@ -48,6 +48,17 @@ public class Vision extends SubsystemBase {
         // Lookup values
         rpmLookup.add(-100,0);
 
+        rpmLookup.add(24.2, 1400);
+        rpmLookup.add(32.2, 1905);
+        rpmLookup.add(33.5, 1910);
+        rpmLookup.add(34.2, 1905);
+        rpmLookup.add(35.01, 1905);
+        rpmLookup.add(38.01, 1915);
+        rpmLookup.add(40.4, 1920);
+        rpmLookup.add(42.8, 1930);
+        rpmLookup.add(44.7, 1940);
+        rpmLookup.add(54.93, 2100);
+
         rpmLookup.add(1000,0);
 
         rpmLookup.createLUT();

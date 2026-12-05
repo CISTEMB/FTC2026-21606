@@ -17,10 +17,10 @@ import java.util.function.DoubleSupplier;
 @Configurable
 public class Shooter extends SubsystemBase {
     //Constants
-    public static double kStP = 0.1;
-    public static double kStF = 0.1;
+    public static double kStP = 0.025;
+    public static double kStF = 0.005;
     public static double kGoalRPM = 3000;
-    public double kAtGoalPercentError = 0.05;
+    public static double kAtGoalPercentError = 0.025;
     public double kVelocityDipPercent = 0.1;
 
     //Hardware
@@ -36,7 +36,7 @@ public class Shooter extends SubsystemBase {
 
     public Shooter(HardwareMap hw, Telemetry telemetry) {
         motor = hw.get(DcMotorEx.class, "ShooterMotor");
-        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
@@ -61,9 +61,8 @@ public class Shooter extends SubsystemBase {
     }
 
     public Command setRPM(DoubleSupplier rpm) {
-        return Commands.runEnd(
-                () -> goalRPM = kGoalRPM,//rpm.getAsDouble(),
-                () -> goalRPM = 0,
+        return Commands.run(
+                () -> goalRPM = rpm.getAsDouble(),
                 this
         );
 

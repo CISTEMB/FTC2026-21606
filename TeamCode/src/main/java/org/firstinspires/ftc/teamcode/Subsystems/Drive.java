@@ -66,16 +66,15 @@ public class Drive extends SubsystemBase {
                     }
 
                     double robotHeading = follower.pose().heading();
-                    
-                    // FIXED: Corrected parameter order (strafe, forward, turn, heading)
+
                     DrivePowers powers = ManualDrive.fieldCentric(
                             strafe,
                             forward,
                             turn,
-                            robotHeading + headingOffset_Rad
+                            robotHeading
                     );
 
-                    ManualDrive.driveOrHold(follower, powers);
+                    follower.manual(powers);
 
                     telemetry.addData("Drive: SlowMode", slowMode);
                     telemetry.addData("Position", follower.pose());

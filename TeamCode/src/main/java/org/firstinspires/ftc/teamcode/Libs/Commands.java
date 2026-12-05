@@ -19,6 +19,7 @@ import com.seattlesolvers.solverslib.command.StartEndCommand;
 import com.seattlesolvers.solverslib.command.Subsystem;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import java.util.List;
 import java.util.Map;
@@ -283,5 +284,9 @@ public final class Commands {
 
     private Commands() {
         throw new UnsupportedOperationException("This is a utility class");
+    }
+
+    public static Command run(FollowPathCommand followPathCommand) {
+        return null;
     }
 }

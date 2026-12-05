@@ -55,7 +55,7 @@ public class Turret extends SubsystemBase {
         return targetTurretAngle;
     }
     public void setTurretAngle(double angle) {
-        targetTurretAngle = Math.max(-200, Math.min(200, angle));
+        targetTurretAngle = Math.max(-80, Math.min(80, angle));
 
         double physicalTurretAngle = targetTurretAngle + 200;
         double servoAngle = physicalTurretAngle * gearReduction;

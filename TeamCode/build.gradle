@@ -5,8 +5,21 @@ apply plugin: 'com.android.application'
 //
 
 // Include common definitions.
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+        maven {
+            url "https://repo.dairy.foundation/releases"
+        }
+    }
+    dependencies {
+        classpath "dev.frozenmilk:Load:0.3.2"
+    }
+}
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
+apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
@@ -30,6 +43,7 @@ configurations.all {
 }
 
 dependencies {
+    implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
     implementation project(':FtcRobotController')
     implementation("org.solverslib:core:0.3.6") {
         exclude group: 'org.firstinspires.ftc'

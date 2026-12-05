@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Vision;
 @Configurable
 public class AlignWithTargetCommand extends CommandBase {
     public static double kDebouncerSeconds = 0.25;
+    public static double kVisionOffset = -.5;
     public static double kTrackGain = 0.7;
 
     private final Debouncer onTargetDebouncer = new Debouncer(kDebouncerSeconds*1000, Debouncer.DebounceType.Both);
@@ -43,7 +44,7 @@ public class AlignWithTargetCommand extends CommandBase {
     @Override
     public void execute() {
         if (vision.isValid()) {
-            double angle = vision.getHorizontalAngle();
+            double angle = vision.getHorizontalAngle()-kVisionOffset;
             goalTurretAngle = turret.getTurretAngle() + (angle * kTrackGain);
 
             if (goalTurretAngle > Turret.maxTurretRange) {

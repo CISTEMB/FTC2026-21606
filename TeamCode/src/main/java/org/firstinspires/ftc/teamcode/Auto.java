@@ -73,14 +73,13 @@ public abstract class Auto extends AutoBase {
     @Override
     protected void configureCommands() {
         // Keep turret tracking target whenever AutoShoot isn't overriding it
-        turret.setDefaultCommand(visionAlign());
+        // turret.setDefaultCommand(visionAlign(() -> 1000));
 
         schedule(
             Commands.sequence(
-
                 Commands.parallel(
-                    visionAlign()
-                ),
+                    visionAlign(() -> 1000),
+
                 // Shoot preloaded
                 shootForSeconds(2.5),
 
@@ -91,28 +90,27 @@ public abstract class Auto extends AutoBase {
                     ),
                     intake.in()
                 ),
-                Commands.parallel(
-                    new FollowPathCommand(drive.getFollower(), gardenToShoot()),
-                    visionAlign()
+                Commands.run(
+                        new FollowPathCommand(drive.getFollower(), gardenToShoot())
                 ),
                 shootForSeconds(2.5),
 
-                    Commands.deadline(
-                            Commands.sequence(
-                                    new FollowPathCommand(drive.getFollower(), shootToFlower()),
-                                    new WaitCommand(750) // brief settle time to finish intaking
-                            ),
-                            intake.in(),
-                            ramp.down()
+                Commands.deadline(
+                    Commands.sequence(
+                        new FollowPathCommand(drive.getFollower(), shootToFlower()),
+                        new WaitCommand(750) // brief settle time to finish intaking
                     ),
-                    Commands.parallel(
-                            new FollowPathCommand(drive.getFollower(), gardenToShoot()),
-                            visionAlign()
-                    ),
-                    shootForSeconds(2.5),
+                    intake.in(),
+                    ramp.down()
+                ),
+                Commands.run(
+                        new FollowPathCommand(drive.getFollower(), gardenToShoot())
+                ),
+                shootForSeconds(2.5),
 
                 // park
                 new FollowPathCommand(drive.getFollower(), shootToPark())
+                )
             )
         );
     }

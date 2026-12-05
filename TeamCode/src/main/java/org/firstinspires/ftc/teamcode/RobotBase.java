@@ -24,9 +24,12 @@ import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision;
 
+import java.util.function.DoubleSupplier;
+
 
 @Configurable
 public abstract class RobotBase extends CommandOpMode {
+    public static double kTestRPM = 4775;
 
     protected boolean isRed = false;
 
@@ -95,10 +98,10 @@ public abstract class RobotBase extends CommandOpMode {
         isRed = false;
     }
     // Commands
-    public Command visionAlign() {
+    public Command visionAlign(DoubleSupplier rpmSupplier) {
         return Commands.deadline(
                 new AlignWithTargetCommand(turret, vision, joinedTelemetry),
-                shooter.setRPM(1000)
+                shooter.setRPM(rpmSupplier)
         );
     }
 
@@ -115,45 +118,37 @@ public abstract class RobotBase extends CommandOpMode {
 
     public Command AutoShoot() {
         return Commands.sequence(
+            Commands.runOnce(() -> {
+                latchedDistance = vision.getTargetDistance();
+                latchedRPM = vision.getShooterRPM();
+            }),
+            Commands.race(
+                visionAlign(() -> {
+                    double rpm = vision.getShooterRPM();
+                    if (rpm < 0.1) {
+                        return latchedRPM;
+                    }
 
-
-                Commands.runOnce(() -> {
-                    latchedDistance = vision.getTargetDistance();
-                    latchedRPM = vision.getShooterRPM();
+                    latchedRPM = rpm;
+                    return latchedRPM;
                 }),
-                Commands.parallel(
-                        visionAlign(),
-                Commands.race(
-                        shooter.setRPM(() -> {
-                            double rpm = 4725; //vision.getShooterRPM();
-                            if (rpm < 0.1) {
-                                return latchedRPM;
-                            }
-
-                            latchedRPM = rpm;
-                            return latchedRPM;
-                        }),
-
-
-                        new RepeatCommand(
-                                Commands.race(
-
-                                        new ConditionalCommand(
-                                                hood.up(),
-                                                hood.down(),
-                                                () -> latchedDistance > 110
-                                        ),
-                                        Commands.sequence(
-                                                Commands.waitUntil(() -> shooter.isAtGoalRPM()),
-                                                Commands.parallel(
-                                                        intake.feed(),
-                                                        feeder.in()
-                                                ).interruptOn(() -> shooter.hasShoot())
-                                        )
-                                )
+                new RepeatCommand(
+                    Commands.race(
+                        new ConditionalCommand(
+                                hood.up(),
+                                hood.down(),
+                                () -> latchedDistance > 110
+                        ),
+                        Commands.sequence(
+                            Commands.waitUntil(() -> shooter.isAtGoalRPM()),
+                            Commands.parallel(
+                                    intake.feed(),
+                                    feeder.in()
+                            ).interruptOn(() -> shooter.hasShoot())
                         )
+                    )
                 )
-                )
+            )
         );
     }
 }

@@ -34,7 +34,7 @@ public abstract class TeleOp extends RobotBase {
 
 
         drive.setDefaultCommand(drive.driveWithGamepad(gamepad1));
-        turret.setDefaultCommand(visionAlign());
+        turret.setDefaultCommand(visionAlign(() -> 0));
         intake.setDefaultCommand(intake.in());
 
 
