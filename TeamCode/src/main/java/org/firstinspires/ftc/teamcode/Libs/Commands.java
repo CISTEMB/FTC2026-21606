@@ -286,7 +286,5 @@ public final class Commands {
         throw new UnsupportedOperationException("This is a utility class");
     }
 
-    public static Command run(FollowPathCommand followPathCommand) {
-        return null;
-    }
+
 }

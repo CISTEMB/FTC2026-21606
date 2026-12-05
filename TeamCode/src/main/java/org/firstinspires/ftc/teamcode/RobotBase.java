@@ -104,6 +104,11 @@ public abstract class RobotBase extends CommandOpMode {
                 shooter.setRPM(rpmSupplier)
         );
     }
+    public Command ManualTurret(){
+        return Commands.run(
+        new AlignWithTargetCommand(turret, gamepad2)
+                );
+    }
 
     public Command IntakeOut() {
         return Commands.parallel(

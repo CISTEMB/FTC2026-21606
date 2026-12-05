@@ -53,6 +53,7 @@ public abstract class TeleOp extends RobotBase {
         commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
         commandGamepad2.leftBumper().whileHeld(shooter.setRPM(3515));
         commandGamepad2.x().whileHeld(feeder.in());
+        commandGamepad2.leftBumper().whileHeld(ManualTurret());
 
 
     }
