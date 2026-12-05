@@ -37,7 +37,7 @@ public class Drive extends SubsystemBase {
     }
 
     public Command setForward() {
-        return Commands.runOnce(() -> follower.setHeading(Math.toRadians(90)));
+        return Commands.runOnce(() -> follower.setHeading(Math.toRadians(0)));
     }
 
     public Command driveWithGamepad(Gamepad gamepad) {
@@ -73,8 +73,8 @@ public class Drive extends SubsystemBase {
                     double robotHeading = follower.pose().heading();
 
                     DrivePowers powers = ManualDrive.fieldCentric(
-                            strafe,
                             forward,
+                            strafe,
                             turn,
                             robotHeading
                     );

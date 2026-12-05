@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.Commands.AnalogTurretCommand;
+import org.firstinspires.ftc.teamcode.Libs.Commands;
 
 public abstract class TeleOp extends RobotBase {
     public static Pose startPose;
@@ -36,12 +37,15 @@ public abstract class TeleOp extends RobotBase {
         drive.setDefaultCommand(drive.driveWithGamepad(gamepad1));
 //        turret.setDefaultCommand(visionAlign(() -> 0));
         turret.setDefaultCommand(turretTrack());
+        ramp.setDefaultCommand(ramp.up());
         intake.setDefaultCommand(intake.in());
 
 
         // Gamepad 1
 
         commandGamepad1.back().whenPressed(drive.setForward());
+//        commandGamepad1.back().whenPressed(Commands.runOnce(this::setRedAlliance));
+//        commandGamepad1.start().whenPressed(Commands.runOnce(this::setBlueAlliance));
         commandGamepad1.leftBumper().whileHeld(IntakeOut());
         
         commandGamepad1.dpadUp().whenPressed(ramp.up());
