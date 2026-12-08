@@ -23,7 +23,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Turret extends SubsystemBase {
     public static final double gearReduction = 4.5;
-    public static final double maxTurretRange = 400;
+    public static double maxTurretRange = 400;
+    public static double kMaxTurretTurn = 200;
     static final double minVoltage = 0.01;
     public static final double maxVoltage = 3.5;
     final double centerVoltage = 1.64;
@@ -55,9 +56,9 @@ public class Turret extends SubsystemBase {
         return targetTurretAngle;
     }
     public void setTurretAngle(double angle) {
-        targetTurretAngle = Math.max(-80, Math.min(80, angle));
+        targetTurretAngle = Math.max(-kMaxTurretTurn, Math.min(kMaxTurretTurn, angle));
 
-        double physicalTurretAngle = targetTurretAngle + 200;
+        double physicalTurretAngle = targetTurretAngle + kMaxTurretTurn;
         double servoAngle = physicalTurretAngle * gearReduction;
         double pwmPosition = servoAngle / 1800;
 

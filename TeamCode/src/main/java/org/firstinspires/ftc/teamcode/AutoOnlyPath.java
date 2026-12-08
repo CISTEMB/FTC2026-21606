@@ -31,9 +31,9 @@ public abstract class AutoOnlyPath extends AutoBase {
     }
 
 
-    public final Pose start = flipPose(62.9157, 130.8457, 90);
-    private final Pose path1End = flipPose(9.0457, 106.0675, 180);
-    private final Pose path1Control1 = flipPose(67.5696, 104.1661, 0);
+    public final Pose start = flipPose(61.5, 88.8457, 90);
+    private final Pose path1End = flipPose(61.64, 133.58, 180);
+    private final Pose path1Control1 = flipPose(65.31, 88.02, 0);
 
     public Path path1() {
         return Paths.curve(start, path1Control1, path1End).linear(start, path1End);

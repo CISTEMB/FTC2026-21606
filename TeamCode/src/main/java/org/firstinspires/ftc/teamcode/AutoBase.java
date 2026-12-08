@@ -23,7 +23,7 @@ public abstract class AutoBase extends RobotBase {
     }
 
     public Pose flipPose(Pose pose) {
-        if (isRed) {
+        if (!isRed) {
             return new Pose(
                     144.0 - pose.x(),
                     144.0 - pose.y(),
