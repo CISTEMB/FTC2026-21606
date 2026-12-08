@@ -31,19 +31,16 @@ public abstract class BackupAuto extends AutoBase{
         private final PoseFactory poseFactory = PoseFactory.degrees();
 
         private final Pose start = flipPose(56, 8, 90);
-        private final Pose path1 = flipPose(9.0457, 106.0675, 180);
-        private final Pose path1Control1 = flipPose(23.7092, 33.5526, 0);
+        private final Pose path1 = flipPose(35, 8, 90);
 
-        public Path park() {
-            return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        public Path movetoShoot() {
+            return Paths.line(start, path1).linear(start, path1);
         }
 
     @Override
     protected void configureCommands() {
         schedule(
-                new WaitUntilCommand(this::isStarted),
-                AutoShoot().withTimeout(10 * 1000),
-                new FollowPathCommand(drive.getFollower(), park())
+                AutoShoot()
         );
     }
 }
