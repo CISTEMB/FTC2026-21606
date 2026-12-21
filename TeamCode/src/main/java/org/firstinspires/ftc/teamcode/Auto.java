@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 
 public abstract class Auto extends AutoBase {
 
-    @Autonomous(group = "Red", name = "RedFullAuto")
+    @Autonomous(group = "Red", name = "Red2TiltAuto")
     public static class RedAuto extends Auto {
         @Override
         public void initialize() {
@@ -23,7 +23,7 @@ public abstract class Auto extends AutoBase {
         }
     }
 
-    @Autonomous(group = "Blue", name = "BlueFullAuto")
+    @Autonomous(group = "Blue", name = "Blue2TiltAuto")
     public static class BlueAuto extends Auto {
         @Override
         public void initialize() {

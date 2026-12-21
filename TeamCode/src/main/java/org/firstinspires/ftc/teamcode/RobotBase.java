@@ -62,11 +62,11 @@ public abstract class RobotBase extends CommandOpMode {
         drive = new Drive(hardwareMap, joinedTelemetry);
         shooter = new Shooter(hardwareMap, joinedTelemetry);
         intake = new Intake(hardwareMap, joinedTelemetry);
-        vision = new Vision(hardwareMap, joinedTelemetry);
+        turret = new Turret(hardwareMap, joinedTelemetry);
+        vision = new Vision(hardwareMap, joinedTelemetry, drive, turret);
         feeder = new Feeder(hardwareMap, joinedTelemetry);
         hood = new Hood(hardwareMap, joinedTelemetry);
         lights = new Lights(hardwareMap, joinedTelemetry);
-        turret = new Turret(hardwareMap, joinedTelemetry);
         ramp = new Ramp(hardwareMap, joinedTelemetry);
 
         configureCommands();
@@ -81,12 +81,14 @@ public abstract class RobotBase extends CommandOpMode {
     }
 
     public void setRedAlliance() {
+        vision.setAlliance(true);
         vision.setPipeline(Vision.Pipeline.kRedOnly);
         drive.setHeadingOffset(Math.toRadians(0));
         isRed = true;
     }
 
     public void setBlueAlliance() {
+        vision.setAlliance(false);
         vision.setPipeline(Vision.Pipeline.kBlueOnly);
         drive.setHeadingOffset(Math.toRadians(180));
         isRed = false;
@@ -105,10 +107,10 @@ public abstract class RobotBase extends CommandOpMode {
     }
 
     /**
-     * Turret-only tracking command. Prevents contention with independent shooter controls.
+     * Turret-only tracking command using robot position.
      */
     public Command turretTrack() {
-        return new AlignWithTargetCommand(turret, vision, joinedTelemetry);
+        return new AlignWithTargetCommand(turret, vision, drive, () -> isRed, joinedTelemetry);
     }
 
     public Command IntakeOut() {

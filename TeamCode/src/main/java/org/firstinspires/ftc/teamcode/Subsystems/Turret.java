@@ -52,24 +52,55 @@ public class Turret extends SubsystemBase {
 
     }
 
+    private double lastAngle = 0;
+    private long lastTimeNanos = System.nanoTime();
+    private double angularVelocityDps = 0;
+    private double lastPwmPosition = -1.0;
+
     public double getTurretAngle() {
         return targetTurretAngle;
     }
+
+    public double getCurrentAngle() {
+        return getTurretAngle();
+    }
+
     public void setTurretAngle(double angle) {
         targetTurretAngle = Math.max(-kMaxTurretTurn, Math.min(kMaxTurretTurn, angle));
 
         double physicalTurretAngle = targetTurretAngle + kMaxTurretTurn;
         double servoAngle = physicalTurretAngle * gearReduction;
-        double pwmPosition = servoAngle / 1800;
+        double pwmPosition = servoAngle / 1800.0;
 
-        servo.setPosition(pwmPosition);
-        servo2.setPosition(pwmPosition);
+        if (Math.abs(pwmPosition - lastPwmPosition) > 0.0005) {
+            servo.setPosition(pwmPosition);
+            servo2.setPosition(pwmPosition);
+            lastPwmPosition = pwmPosition;
+        }
     }
+
+    public void setTargetAngle(double angle) {
+        setTurretAngle(angle);
+    }
+
     public void adjustTurretAngle(double angle) {
         setTurretAngle(getTurretAngle() + angle);
     }
+
+    public double getAngularVelocityDps() {
+        return angularVelocityDps;
+    }
+
     @Override
     public void periodic() {
+        long now = System.nanoTime();
+        double dt = (now - lastTimeNanos) / 1e9;
+        if (dt > 0.001) {
+            angularVelocityDps = (targetTurretAngle - lastAngle) / dt;
+            lastAngle = targetTurretAngle;
+            lastTimeNanos = now;
+        }
         telemetry.addData("Turret:Target Angle", targetTurretAngle);
+        telemetry.addData("Turret:Vel DPS", angularVelocityDps);
     }
 }

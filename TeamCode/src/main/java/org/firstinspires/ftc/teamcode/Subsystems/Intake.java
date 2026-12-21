@@ -5,8 +5,10 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.util.Debouncer;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -19,7 +21,12 @@ public class Intake extends SubsystemBase {
     private final DcMotorEx motor1;
     private final DcMotorEx motor2;
     private final DistanceSensor[] sensors = new DistanceSensor[4];
+    private final ElapsedTime sensorTimer = new ElapsedTime();
+    private final Debouncer ballDebouncer = new Debouncer(25, Debouncer.DebounceType.Both); // 25ms
+    private boolean cachedHasBall = false;
+    private boolean wasBallDetected = false;
     private int ballCount = 0;
+
 
 
     //Helpers
@@ -76,7 +83,6 @@ public class Intake extends SubsystemBase {
                     motor1.setPower(0.0);
                     motor2.setPower(0.0);
                 }, this
-
         );
     }
 
@@ -93,13 +99,27 @@ public class Intake extends SubsystemBase {
 
     @Override
     public void periodic() {
-        int count = 0;
-        for (DistanceSensor sensor : sensors) {
-            if (sensor.getDistance(DistanceUnit.MM) < 120) {
-                count++;
-            }
+        // Poll every 50ms when intake/feeder runs (matches 2m sensor's internal refresh rate),
+        double pollIntervalMs = 50.0;
+
+
+        if (sensorTimer.milliseconds() >= pollIntervalMs) {
+            double distMm = sensors[0].getDistance(DistanceUnit.MM);
+            cachedHasBall = (distMm > 0 && distMm < 120);
+            sensorTimer.reset();
         }
-        ballCount = count;
+
+        // Edge detection with 25ms debounce
+        boolean isBallDetected = ballDebouncer.calculate(cachedHasBall);
+
+        if (isBallDetected && !wasBallDetected) {
+            ballCount = Math.min(4, ballCount + 1);
+        } else if (!isBallDetected && wasBallDetected) {
+            ballCount = Math.max(0, ballCount - 1);
+        }
+
+        wasBallDetected = isBallDetected;
+
 
         telemetry.addData("Intake:BallCount", ballCount);
         telemetry.addData("Intake:Motor2 Current", motor2.getCurrent(CurrentUnit.AMPS));

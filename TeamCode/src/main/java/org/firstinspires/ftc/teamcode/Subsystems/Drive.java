@@ -27,6 +27,14 @@ public class Drive extends SubsystemBase {
         return follower;
     }
 
+    public com.pedropathing.math.Pose getPose() {
+        return follower.pose();
+    }
+
+    public void setPose(com.pedropathing.math.Pose pose) {
+        follower.setPose(pose);
+    }
+
     public void setHeadingOffset(double radians) {
         headingOffset_Rad = radians;
     }
@@ -47,11 +55,6 @@ public class Drive extends SubsystemBase {
                     double forward = -gamepad.left_stick_y;
                     double strafe = -gamepad.left_stick_x;
                     double turn = -gamepad.right_stick_x;
-
-                    // Deadband to prevent drift spinning
-                    if (Math.abs(forward) < 0.05) forward = 0;
-                    if (Math.abs(strafe) < 0.05) strafe = 0;
-                    if (Math.abs(turn) < 0.05) turn = 0;
 
                     // scaling for smoother fine control
                     forward *= Math.abs(forward);
