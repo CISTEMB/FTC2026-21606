@@ -145,7 +145,10 @@ public abstract class RobotBase extends CommandOpMode {
                                 () -> latchedDistance > 110
                         ),
                         Commands.sequence(
-                            Commands.waitUntil(() -> shooter.isAtGoalRPM()),
+                            Commands.race(
+                                    feeder.stage(),
+                                    Commands.waitUntil(() -> shooter.isAtGoalRPM())
+                            ),
                             Commands.parallel(
                                     intake.feed(),
                                     feeder.in()

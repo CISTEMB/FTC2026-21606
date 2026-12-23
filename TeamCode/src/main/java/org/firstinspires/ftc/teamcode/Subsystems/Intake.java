@@ -24,9 +24,11 @@ public class Intake extends SubsystemBase {
     private final ElapsedTime sensorTimer = new ElapsedTime();
     private final Debouncer ballDebouncer = new Debouncer(25, Debouncer.DebounceType.Both); // 25ms
     private boolean cachedHasBall = false;
+    private boolean cachedHasBall2 = false;
+    private boolean cachedHasBall3 = false;
+    private boolean cachedHasBall4 = false;
     private boolean wasBallDetected = false;
     private int ballCount = 0;
-
 
 
     //Helpers
@@ -37,7 +39,6 @@ public class Intake extends SubsystemBase {
         motor1 = hw.get(DcMotorEx.class, "IntakeMotor");
         motor1.setDirection(DcMotorSimple.Direction.REVERSE);
         motor1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
 
 
         motor2 = hw.get(DcMotorEx.class, "Intake2Motor");
@@ -56,6 +57,7 @@ public class Intake extends SubsystemBase {
     public int getBallCount() {
         return ballCount;
     }
+
     public boolean isFull() {
         return ballCount == 4;
     }
@@ -108,13 +110,46 @@ public class Intake extends SubsystemBase {
             cachedHasBall = (distMm > 0 && distMm < 120);
             sensorTimer.reset();
         }
+        if (sensorTimer.milliseconds() >= pollIntervalMs) {
+            double distMm = sensors[1].getDistance(DistanceUnit.MM);
+            cachedHasBall2 = (distMm > 0 && distMm < 120);
+            sensorTimer.reset();
+        }
+        if (sensorTimer.milliseconds() >= pollIntervalMs) {
+            double distMm = sensors[2].getDistance(DistanceUnit.MM);
+            cachedHasBall3 = (distMm > 0 && distMm < 120);
+            sensorTimer.reset();
+        }
+        if (sensorTimer.milliseconds() >= pollIntervalMs) {
+            double distMm = sensors[3].getDistance(DistanceUnit.MM);
+            cachedHasBall4 = (distMm > 0 && distMm < 120);
+            sensorTimer.reset();
+        }
 
         // Edge detection with 25ms debounce
         boolean isBallDetected = ballDebouncer.calculate(cachedHasBall);
+        boolean isBallDetected2 = ballDebouncer.calculate(cachedHasBall);
+        boolean isBallDetected3 = ballDebouncer.calculate(cachedHasBall);
+        boolean isBallDetected4 = ballDebouncer.calculate(cachedHasBall);
 
         if (isBallDetected && !wasBallDetected) {
             ballCount = Math.min(4, ballCount + 1);
         } else if (!isBallDetected && wasBallDetected) {
+            ballCount = Math.max(0, ballCount - 1);
+        }
+        if (isBallDetected2 && !wasBallDetected) {
+            ballCount = Math.min(4, ballCount + 1);
+        } else if (!isBallDetected2 && wasBallDetected) {
+            ballCount = Math.max(0, ballCount - 1);
+        }
+        if (isBallDetected3 && !wasBallDetected) {
+            ballCount = Math.min(4, ballCount + 1);
+        } else if (!isBallDetected3 && wasBallDetected) {
+            ballCount = Math.max(0, ballCount - 1);
+        }
+        if (isBallDetected4 && !wasBallDetected) {
+            ballCount = Math.min(4, ballCount + 1);
+        } else if (!isBallDetected4 && wasBallDetected) {
             ballCount = Math.max(0, ballCount - 1);
         }
 

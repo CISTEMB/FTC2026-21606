@@ -5,12 +5,14 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 public abstract class BackupAuto extends AutoBase{
     @Autonomous(group = "Red", name = "RedBackUpAuto")
+    @Disabled
     public static class AutoRedBack extends BackupAuto {
         @Override
         public void initialize() {
@@ -19,6 +21,7 @@ public abstract class BackupAuto extends AutoBase{
         }
     }
     @Autonomous(group = "Blue", name = "BlueBackupAuto")
+    @Disabled
     public static class AutoBlueBack extends BackupAuto {
         @Override
         public void initialize(){

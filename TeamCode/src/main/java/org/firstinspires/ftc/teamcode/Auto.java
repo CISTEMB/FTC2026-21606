@@ -4,6 +4,7 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
@@ -14,8 +15,8 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 public abstract class Auto extends AutoBase {
 
     @Autonomous(group = "Red", name = "Red2TiltAuto")
+    @Disabled
     public static class RedAuto extends Auto {
-        @Override
         public void initialize() {
             setRedAlliance();
             super.initialize();
@@ -24,6 +25,7 @@ public abstract class Auto extends AutoBase {
     }
 
     @Autonomous(group = "Blue", name = "Blue2TiltAuto")
+    @Disabled
     public static class BlueAuto extends Auto {
         @Override
         public void initialize() {

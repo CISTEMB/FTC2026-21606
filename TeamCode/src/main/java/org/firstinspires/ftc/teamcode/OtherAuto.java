@@ -18,7 +18,7 @@ public abstract class OtherAuto extends AutoBase {
 
     protected boolean startOnAudienceSide = true;
 
-    @Autonomous(group = "Red", name = "RedFullAuto", preselectTeleOp = "TeleOpRed")
+    @Autonomous(group = "Red", name = "RedAuto", preselectTeleOp = "TeleOpRed")
     public static class RedBuzzAuto extends OtherAuto {
         @Override
         public void initialize() {
@@ -28,7 +28,7 @@ public abstract class OtherAuto extends AutoBase {
         }
     }
 
-    @Autonomous(group = "Blue", name = "RedFullAuto", preselectTeleOp = "TeleOpBlue")
+    @Autonomous(group = "Blue", name = "BlueAuto", preselectTeleOp = "TeleOpBlue")
     public static class BlueBuzzAuto extends OtherAuto {
         @Override
         public void initialize() {

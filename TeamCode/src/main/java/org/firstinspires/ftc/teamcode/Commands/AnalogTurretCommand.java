@@ -11,10 +11,6 @@ public class AnalogTurretCommand extends CommandBase {
     private final Turret turret;
     private final Gamepad gamepad;
 
-
-    // Max degrees the turret moves per loop at full stick deflection should tune to driver feel
-    public static double maxDegreesPerLoop = 2.5;
-
     public AnalogTurretCommand(Turret turret, Gamepad gamepad) {
         this.turret = turret;
         this.gamepad = gamepad;
@@ -24,13 +20,16 @@ public class AnalogTurretCommand extends CommandBase {
     @Override
     public void execute() {
         double rawInput = gamepad.left_stick_x;
-        double curvedInput = Math.copySign(rawInput * rawInput, rawInput);
+        if (Math.abs(rawInput) < 0.05) {
+            rawInput = 0.0;
+        }
 
-        turret.adjustTurretAngle(curvedInput * maxDegreesPerLoop);
+        double targetAngle = rawInput * Turret.kMaxTurretTurn;
+        turret.setTurretAngle(targetAngle);
     }
 
     @Override
     public boolean isFinished() {
-        return false; // Runs continuously until the stick returns to center
+        return false;
     }
 }

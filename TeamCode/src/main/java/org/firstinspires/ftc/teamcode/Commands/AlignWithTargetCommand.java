@@ -49,6 +49,7 @@ public class AlignWithTargetCommand extends CommandBase {
         // Active target point from Vision (What Hive is Up)
         Pose target = vision.getActiveTarget();
 
+
         double dx = target.x() - robotPose.x();
         double dy = target.y() - robotPose.y();
 
@@ -66,7 +67,7 @@ public class AlignWithTargetCommand extends CommandBase {
         while (relativeAngleCCW < -180.0) relativeAngleCCW += 360.0;
 
         // Flip Angle Sign since turret clockwise is positive
-        goalTurretAngle = -relativeAngleCCW;
+        goalTurretAngle = relativeAngleCCW;
 
         // Apply turret limits
         goalTurretAngle = Math.max(-Turret.kMaxTurretTurn, Math.min(Turret.kMaxTurretTurn, goalTurretAngle));

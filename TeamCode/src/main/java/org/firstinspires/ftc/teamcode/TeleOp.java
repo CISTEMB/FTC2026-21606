@@ -35,21 +35,16 @@ public abstract class TeleOp extends RobotBase {
     protected void configureCommands() {
 
         // Defaults
-
         drive.setDefaultCommand(drive.driveWithGamepad(gamepad1));
-//        turret.setDefaultCommand(visionAlign(() -> 0));
         turret.setDefaultCommand(turretTrack());
         ramp.setDefaultCommand(ramp.up());
         intake.setDefaultCommand(intake.in());
+        feeder.setDefaultCommand(feeder.stall());
 
 
         // Gamepad 1
-
         commandGamepad1.back().whenPressed(drive.setForward());
-//        commandGamepad1.back().whenPressed(Commands.runOnce(this::setRedAlliance));
-//        commandGamepad1.start().whenPressed(Commands.runOnce(this::setBlueAlliance));
         commandGamepad1.leftBumper().whileHeld(IntakeOut());
-
         commandGamepad1.dpadUp().whenPressed(ramp.up());
         commandGamepad1.dpadDown().whenPressed(ramp.down());
         commandGamepad1.dpadLeft().whenPressed(ramp.middle());
@@ -57,11 +52,13 @@ public abstract class TeleOp extends RobotBase {
 
 
         // Gamepad 2
+        commandGamepad2.back().whenPressed(Commands.runOnce(this::setRedAlliance));
+        commandGamepad2.start().whenPressed(Commands.runOnce(this::setBlueAlliance));
         commandGamepad2.y().whenPressed(Commands.runOnce(vision::toggleHiveTarget));
         commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
         commandGamepad2.leftBumper().whileHeld(
                 Commands.parallel(
-                        shooter.setRPM(1900),
+                        shooter.setRPM(2000),
                         new AnalogTurretCommand(turret, gamepad2)
                 ));
         commandGamepad2.x().whileHeld(feeder.in());

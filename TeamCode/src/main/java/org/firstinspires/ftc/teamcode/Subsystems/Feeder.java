@@ -36,6 +36,21 @@ public class Feeder extends SubsystemBase {
                 this
         );
     }
+    public Command stage() {
+        return Commands.runEnd(
+                () -> motor.setPower(.3),
+                () -> motor.setPower(0),
+                this
+        );
+    }
+    public Command stall() {
+        return Commands.runEnd(
+                () -> motor.setPower(-.07),
+                () -> motor.setPower(0),
+                this
+
+        );
+    }
     public Command out() {
         return Commands.runEnd(
                 () -> motor.setPower(-1),

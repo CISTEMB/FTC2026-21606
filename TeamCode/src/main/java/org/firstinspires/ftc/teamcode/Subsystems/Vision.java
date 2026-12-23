@@ -172,8 +172,8 @@ public class Vision extends SubsystemBase {
         }
 
         double robotHeadingRad = drive.getFollower().pose().heading();
-        double turretAngleRad = turret != null ? Math.toRadians(turret.getTurretAngle()) : 0;
-        double cameraHeadingRad = robotHeadingRad + turretAngleRad;
+        double turretAngleCCWRad = turret != null ? -Math.toRadians(turret.getTurretAngle()) : 0;
+        double cameraHeadingRad = robotHeadingRad + turretAngleCCWRad;
 
         // Convert Limelight meters (center origin) to Pedro inches (bottom-left corner origin)
         double camFieldX = (camPose.getPosition().toUnit(DistanceUnit.INCH).x) + 72.0;
@@ -258,8 +258,8 @@ public class Vision extends SubsystemBase {
 
         if (drive != null && drive.getFollower() != null) {
             double robotHeadingRad = drive.getFollower().pose().heading();
-            double turretAngleRad = turret != null ? Math.toRadians(turret.getTurretAngle()) : 0;
-            double cameraHeadingRad = robotHeadingRad + turretAngleRad;
+            double turretAngleCCWRad = turret != null ? -Math.toRadians(turret.getTurretAngle()) : 0;
+            double cameraHeadingRad = robotHeadingRad + turretAngleCCWRad;
 
             // Feed orientation in background without blocking main loop
             updateLimelightOrientationAsync(Math.toDegrees(cameraHeadingRad));

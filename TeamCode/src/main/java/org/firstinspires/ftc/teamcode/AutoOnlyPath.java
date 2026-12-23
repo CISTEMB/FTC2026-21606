@@ -4,13 +4,14 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 
 public abstract class AutoOnlyPath extends AutoBase {
-
     @Autonomous(name = "AutoPath Red", group = "Autonomous")
+    @Disabled
     public static class RedAuto extends AutoOnlyPath {
         @Override
         public void initialize() {
@@ -19,8 +20,8 @@ public abstract class AutoOnlyPath extends AutoBase {
             drive.getFollower().setPose(start);
         }
     }
-
     @Autonomous(name = "AutoPath Blue", group = "Autonomous")
+    @Disabled
     public static class BlueAuto extends AutoOnlyPath {
         @Override
         public void initialize() {

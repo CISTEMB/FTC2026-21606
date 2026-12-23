@@ -72,7 +72,7 @@ public class Turret extends SubsystemBase {
         double servoAngle = physicalTurretAngle * gearReduction;
         double pwmPosition = servoAngle / 1800.0;
 
-        if (Math.abs(pwmPosition - lastPwmPosition) > 0.0005) {
+        if (Math.abs(pwmPosition - lastPwmPosition) > 0.00005) {
             servo.setPosition(pwmPosition);
             servo2.setPosition(pwmPosition);
             lastPwmPosition = pwmPosition;
