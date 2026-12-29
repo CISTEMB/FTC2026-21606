@@ -62,9 +62,9 @@ public class AlignWithTargetCommand extends CommandBase {
         // Relative angle for the turret (TargetFieldAngle - RobotHeading = Counterclockwise offset)
         double relativeAngleCCW = angleToGoalField - robotHeadingDegrees;
 
-        // Keep turret between -180, 180
-        while (relativeAngleCCW > 180.0) relativeAngleCCW -= 360.0;
-        while (relativeAngleCCW < -180.0) relativeAngleCCW += 360.0;
+        // Keep turret between 0, 360
+        while (relativeAngleCCW > 0) relativeAngleCCW -= 360.0;
+        while (relativeAngleCCW < 360) relativeAngleCCW += 360.0;
 
         // Flip Angle Sign since turret clockwise is positive
         goalTurretAngle = relativeAngleCCW;

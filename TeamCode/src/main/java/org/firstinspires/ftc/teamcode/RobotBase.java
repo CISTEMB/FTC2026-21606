@@ -27,7 +27,7 @@ import java.util.function.DoubleSupplier;
 
 @Configurable
 public abstract class RobotBase extends CommandOpMode {
-    public static double kTestRPM = 4775;
+    public static double kTestRPM = 2000;
 
     protected boolean isRed = false;
 
@@ -96,9 +96,7 @@ public abstract class RobotBase extends CommandOpMode {
 
     // Commands
     
-    /**
-     * Combines turret tracking and shooter RPM control.
-     */
+
     public Command visionAlign(DoubleSupplier rpmSupplier) {
         return Commands.parallel(
                 turretTrack(),
@@ -106,9 +104,6 @@ public abstract class RobotBase extends CommandOpMode {
         );
     }
 
-    /**
-     * Turret-only tracking command using robot position.
-     */
     public Command turretTrack() {
         return new AlignWithTargetCommand(turret, vision, drive, () -> isRed, joinedTelemetry);
     }

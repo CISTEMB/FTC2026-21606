@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 public class Hood extends SubsystemBase {
     //constants
     public static  final double kDownPose = 0;
+    public static final double kMiddlePose =.2;
     public static  final double kUpPose = 0.35; //5 teeth
 
     //Hardware
@@ -33,6 +34,13 @@ public class Hood extends SubsystemBase {
     public Command up() {
         return Commands.run(
                 () -> servo.setPosition(kUpPose),
+                this
+
+
+        );
+    } public Command middle() {
+        return Commands.run(
+                () -> servo.setPosition(kMiddlePose),
                 this
 
 

@@ -83,14 +83,14 @@ public class Vision extends SubsystemBase {
         rpmLookup.add(24.2, 1400);
         rpmLookup.add(32.2, 1905);
         rpmLookup.add(33.5, 1910);
-        rpmLookup.add(34.2, 1905);
-        rpmLookup.add(35.01, 1905);
-        rpmLookup.add(38.01, 1915);
-        rpmLookup.add(40.4, 1920);
-        rpmLookup.add(42.8, 1930);
-        rpmLookup.add(44.7, 1940);
-        rpmLookup.add(54.93, 2100);
-        rpmLookup.add(1000,0);
+        rpmLookup.add(47.86, 1910);
+        rpmLookup.add(49.31, 1900);
+        rpmLookup.add(59.022, 2010);
+        rpmLookup.add(67.554, 1920);
+        rpmLookup.add(68.693, 1975);
+        rpmLookup.add(75.64, 2065);
+        rpmLookup.add(82.204, 2225);
+        rpmLookup.add(1000,2225);
         rpmLookup.createLUT();
 
         this.telemetry = telemetry;
@@ -172,7 +172,7 @@ public class Vision extends SubsystemBase {
         }
 
         double robotHeadingRad = drive.getFollower().pose().heading();
-        double turretAngleCCWRad = turret != null ? -Math.toRadians(turret.getTurretAngle()) : 0;
+        double turretAngleCCWRad = turret != null ? Math.toRadians(turret.getTurretAngle()) : 0;
         double cameraHeadingRad = robotHeadingRad + turretAngleCCWRad;
 
         // Convert Limelight meters (center origin) to Pedro inches (bottom-left corner origin)
@@ -200,11 +200,11 @@ public class Vision extends SubsystemBase {
         double visionRobotY = camFieldY - camOffsetY - turretOffsetY;
 
         Pose current = drive.getFollower().pose();
-        drive.getFollower().setPose(new Pose(
-                current.x() * (1.0 - visionAlpha) + visionRobotX * visionAlpha,
-                current.y() * (1.0 - visionAlpha) + visionRobotY * visionAlpha,
-                current.heading()
-        ));
+//        drive.getFollower().setPose(new Pose(
+//                current.x() * (1.0 - visionAlpha) + visionRobotX * visionAlpha,
+//                current.y() * (1.0 - visionAlpha) + visionRobotY * visionAlpha,
+//                current.heading()
+//        ));
         return true;
     }
 
@@ -217,15 +217,14 @@ public class Vision extends SubsystemBase {
     }
 
     public double getTargetDistance() {
-        if (!isValid()) {
-            return 0;
+        if (drive != null && drive.getFollower() != null) {
+            Pose robot = drive.getFollower().pose();
+            Pose target = getActiveTarget();
+            if (robot != null && target != null) {
+                return Math.hypot(target.x() - robot.x(), target.y() - robot.y());
+            }
         }
-
-        double h2 = 53.5;
-        double h1 = 14.993;
-        double a2 = 45;
-        double a1 = lastResult.getTy();
-        return (h2 - h1) / tan((a1 + a2) * 0.017453292519943295);
+        return 0;
     }
 
     public double getShooterRPM() {
@@ -258,23 +257,21 @@ public class Vision extends SubsystemBase {
 
         if (drive != null && drive.getFollower() != null) {
             double robotHeadingRad = drive.getFollower().pose().heading();
-            double turretAngleCCWRad = turret != null ? -Math.toRadians(turret.getTurretAngle()) : 0;
+            double turretAngleCCWRad = turret != null ? Math.toRadians(turret.getTurretAngle()) : 0;
             double cameraHeadingRad = robotHeadingRad + turretAngleCCWRad;
 
             // Feed orientation in background without blocking main loop
             updateLimelightOrientationAsync(Math.toDegrees(cameraHeadingRad));
 
-            if (isValid()) {
-                // Auto switch active cell based on which AprilTag cluster is visible
-                for (FiducialResult tag : lastResult.getFiducialResults()) {
-                    int id = tag.getFiducialId();
-                    if (isRedAlliance) {
-                        if (id >= 30 && id <= 33) targetAudienceSide = false;
-                        else if (id >= 34 && id <= 37) targetAudienceSide = true;
-                    } else {
-                        if (id >= 38 && id <= 41) targetAudienceSide = true;
-                        else if (id >= 42 && id <= 45) targetAudienceSide = false;
-                    }
+            if (isValid() && !lastResult.getFiducialResults().isEmpty()) {
+                // Auto switch active cell based on primary visible AprilTag
+                int id = lastResult.getFiducialResults().get(0).getFiducialId();
+                if (isRedAlliance) {
+                    if (id >= 30 && id <= 33) targetAudienceSide = false;
+                    else if (id >= 34 && id <= 37) targetAudienceSide = true;
+                } else {
+                    if (id >= 38 && id <= 41) targetAudienceSide = true;
+                    else if (id >= 42 && id <= 45) targetAudienceSide = false;
                 }
             }
 
@@ -283,20 +280,15 @@ public class Vision extends SubsystemBase {
             }
         }
 
-        long now = System.currentTimeMillis();
-        if (now - lastTelemetryTimeMs > 100) { //Only update telemetry 10 times a second to avoid lag
-            lastTelemetryTimeMs = now;
+
             telemetry.addData("Vision:isValid", isValid());
             telemetry.addData("Vision:TargetDistance", getTargetDistance());
             telemetry.addData("Vision:ShooterRPM", getShooterRPM());
             telemetry.addData("Vision:Aligned", isAligned());
             telemetry.addData("Vision:Alliance", isRedAlliance ? "RED" : "BLUE");
             telemetry.addData("Vision:TargetCell", targetAudienceSide ? "AUDIENCE" : "SCORING");
-
-            if (isValid() && lastResult.getBotposeTagCount() > 0) {
-                telemetry.addData("Vision:MT2:Tags", lastResult.getBotposeTagCount());
-            }
+            telemetry.addData("Vision:MT2:Tags", lastResult.getBotposeTagCount());
         }
     }
-}
+
 
