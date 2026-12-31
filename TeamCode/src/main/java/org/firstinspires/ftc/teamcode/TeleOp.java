@@ -62,21 +62,14 @@ public abstract class TeleOp extends RobotBase {
         commandGamepad2.dpadDown().whenPressed(hood.down());
         commandGamepad2.back().whenPressed(Commands.runOnce(this::setRedAlliance));
         commandGamepad2.start().whenPressed(Commands.runOnce(this::setBlueAlliance));
-        //commandGamepad2.y().whenPressed(Commands.runOnce(vision::toggleHiveTarget));
-        //commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
+        commandGamepad2.rightBumper().whileHeld(shooter.setRPM(-6000));
         commandGamepad2.leftBumper().whileHeld(
                 Commands.parallel(
                         shooter.setRPM(2000),
                         new AnalogTurretCommand(turret, gamepad2)
                 ));
-        //commandGamepad2.x().whileHeld(feeder.in());
-        commandGamepad2.a().whenPressed(turret.setTurretAngle(0));
-        commandGamepad2.x().whenPressed(turret.setTurretAngle(90));
-        commandGamepad2.b().whenPressed(turret.setTurretAngle(-135));
-        commandGamepad2.y().whenPressed(turret.setTurretAngle(180));
-        commandGamepad2.rightBumper().whenPressed(turret.setTurretSomeDegrees());
-
-        commandGamepad1.a().whileHeld(new AutoAlignRyan(() -> isRed, drive, joinedTelemetry));
+        commandGamepad2.x().whileHeld(feeder.in());
+        //commandGamepad1.a().whileHeld(new AutoAlignRyan(() -> isRed, drive, joinedTelemetry));
 
     }
 }

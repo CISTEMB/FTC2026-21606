@@ -116,20 +116,9 @@ public class AlignWithTargetCommand extends CommandBase {
             telemetry.addData("Align:angleToGoalField", angleToGoalField);
 
         }
-        double oldCursorHeading = panelsField.getCursorHeading();
-        double oldCursorX = panelsField.getCursorX();
-        double oldCursorY = panelsField.getCursorY();
         panelsField.moveCursor(robotPose.x(), robotPose.y()); //move cursor
-        panelsField.setCursorHeading(angleToGoalField); //rotate future shapes (radians via setCursorHeading)
-        panelsField.line(20.0, vision.getTargetDistance());
-
-        // Draw target
-        panelsField.moveCursor(target.x(), target.y()); //move cursor
-        panelsField.rect(15,5);
-
-
-        panelsField.moveCursor(oldCursorX, oldCursorY); //move cursor
-        panelsField.setCursorHeading(0); //rotate future shapes (radians via setCursorHeading)
+        panelsField.setCursorHeading(vision.cameraHeadingRad); //rotate future shapes (radians via setCursorHeading)
+        panelsField.line(20.0, drive.getTargetDistance());
 
     }
 

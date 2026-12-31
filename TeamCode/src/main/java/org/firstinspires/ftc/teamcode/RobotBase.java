@@ -82,16 +82,16 @@ public abstract class RobotBase extends CommandOpMode {
     }
 
     public void setRedAlliance() {
-        vision.setAlliance(true);
+        drive.setAlliance(true);
         vision.setPipeline(Vision.Pipeline.kRedOnly);
         drive.setHeadingOffset(Math.toRadians(0));
         isRed = true;
     }
 
     public void setBlueAlliance() {
-        vision.setAlliance(false);
+        drive.setAlliance(false);
         vision.setPipeline(Vision.Pipeline.kBlueOnly);
-        drive.setHeadingOffset(Math.toRadians(270));
+        drive.setHeadingOffset(Math.toRadians(180));
         isRed = false;
     }
 
@@ -121,12 +121,12 @@ public abstract class RobotBase extends CommandOpMode {
     public Command AutoShoot() {
         return Commands.sequence(
             Commands.runOnce(() -> {
-                latchedDistance = vision.getTargetDistance();
-                latchedRPM = kTestRPM;
+                latchedDistance = drive.getTargetDistance();
+                latchedRPM = drive.getShooterRPM();
             }),
             Commands.race(
                 visionAlign(() -> {
-                    double rpm = kTestRPM;
+                    double rpm = drive.getShooterRPM();
                     if (rpm < 0.1) {
                         return latchedRPM;
                     }
