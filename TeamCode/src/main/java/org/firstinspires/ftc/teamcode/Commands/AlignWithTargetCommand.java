@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Commands;
 
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
@@ -55,10 +56,10 @@ public class AlignWithTargetCommand extends CommandBase {
         double robotY = robotPose.y();
         Pose target;
 
-        if (robotY < 48.0) {
-            target = red ? Vision.redScoringCell : Vision.blueScoringCell;
-        } else if (robotY > 96.0) {
-            target = red ? Vision.redAudienceCell : Vision.blueAudienceCell;
+        if (robotY < 40.0) {
+            target = red ? Drive.redAudienceCell : Drive.blueAudienceCell;
+        } else if (robotY > 90.0) {
+            target = red ? Drive.redScoringCell : Drive.blueScoringCell;
         } else {
             // Neutral Zone (48 <= Y <= 96): No active target cell
             goalTurretAngle = 0.0;

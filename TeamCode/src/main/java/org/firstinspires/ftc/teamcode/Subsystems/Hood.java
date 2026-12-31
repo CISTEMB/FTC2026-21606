@@ -17,39 +17,28 @@ public class Hood extends SubsystemBase {
 
     //Hardware
     private final Servo servo;
+    private double lastSetPosition = -1.0;
 
     public Hood(HardwareMap hw) {
         servo = hw.get(Servo.class, "HoodMotor");
+    }
 
-
-        //Helpers
-
+    public void setPosition(double targetPosition) {
+        if (Math.abs(targetPosition - lastSetPosition) > 0.0005) {
+            servo.setPosition(targetPosition);
+            lastSetPosition = targetPosition;
+        }
     }
 
     public Command up() {
-        return Commands.run(
-                () -> servo.setPosition(kUpPose),
-                this
-
-
-        );
+        return Commands.run(() -> setPosition(kUpPose), this);
     }
 
     public Command middle() {
-        return Commands.run(
-                () -> servo.setPosition(kMiddlePose),
-                this
-
-
-        );
+        return Commands.run(() -> setPosition(kMiddlePose), this);
     }
 
     public Command down() {
-        return Commands.run(
-                () -> servo.setPosition(kDownPose),
-                this
-
-        );
+        return Commands.run(() -> setPosition(kDownPose), this);
     }
-
 }

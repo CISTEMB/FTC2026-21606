@@ -28,12 +28,6 @@ public class Vision extends SubsystemBase {
         }
     }
 
-    // Cell Coordinates
-    public static final Pose redAudienceCell = new Pose(57.5, 57.5, 0);
-    public static final Pose redScoringCell = new Pose(57.5, 84.0, 0);
-    public static final Pose blueAudienceCell = new Pose(84.0, 84.0, 0);
-    public static final Pose blueScoringCell = new Pose(84.0, 57.5, 0);
-
     // Turret-Mounted Camera Geometry (in inches)
     public static double camXOffset = .486; // forward from center of turret bearing to lens
     public static double camYOffset = 0.0; // Inches left + ot right - from turret bearing
@@ -138,8 +132,8 @@ public class Vision extends SubsystemBase {
         cameraHeadingRad = robotHeadingRad + turretAngleCCWRad;
 
         // Convert Limelight meters (center origin) to Pedro inches (bottom-left corner origin)
-        double camFieldX = (camPose.getPosition().toUnit(DistanceUnit.INCH).x) - 72.0;
-        double camFieldY = (camPose.getPosition().toUnit(DistanceUnit.INCH).y) - 72.0;
+        double camFieldX = -(camPose.getPosition().toUnit(DistanceUnit.INCH).y) + 72.0;
+        double camFieldY = (camPose.getPosition().toUnit(DistanceUnit.INCH).x) + 72.0;
 
         // Check field bounds
         if (camFieldX < 0 || camFieldX > 144 || camFieldY < 0 || camFieldY > 144) {

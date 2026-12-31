@@ -1,10 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import static org.firstinspires.ftc.teamcode.Subsystems.Vision.blueAudienceCell;
-import static org.firstinspires.ftc.teamcode.Subsystems.Vision.blueScoringCell;
-import static org.firstinspires.ftc.teamcode.Subsystems.Vision.redAudienceCell;
-import static org.firstinspires.ftc.teamcode.Subsystems.Vision.redScoringCell;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -24,6 +19,12 @@ import org.firstinspires.ftc.teamcode.pedro.Drawing;
 
 @Configurable
 public class Drive extends SubsystemBase {
+
+    // Cell Coordinates
+    public static final Pose redScoringCell = new Pose(57.5, 57.5, 0);
+    public static final Pose redAudienceCell = new Pose(57.5, 84.0, 0);
+    public static final Pose blueScoringCell = new Pose(84.0, 84.0, 0);
+    public static final Pose blueAudienceCell = new Pose(84.0, 57.5, 0);
     public static double kSlowModeMulti = .5;
     public static double headingOffset_Rad = 0.0;
 
@@ -72,7 +73,7 @@ public class Drive extends SubsystemBase {
             Pose robot = getFollower().pose();
             Pose target = getActiveTarget();
             if (robot != null && target != null) {
-                target.distance(robot);
+                return target.distance(robot);
             }
         }
         return 0;

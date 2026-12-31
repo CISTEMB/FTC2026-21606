@@ -32,6 +32,7 @@ public class Intake extends SubsystemBase {
     private final boolean[] ballDetected = new boolean[4];
     private final double[] distancesMm = new double[4];
     private int ballCount = 0;
+    private long lastTelemetryTimeMs = 0;
 
     // Helpers
     private final Telemetry telemetry;
@@ -118,8 +119,12 @@ public class Intake extends SubsystemBase {
             ballCount = count;
         }
 
-        telemetry.addData("Intake:BallCount", ballCount);
-        telemetry.addData("Intake:Motor1 Current", motor1.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Intake:Motor2 Current", motor2.getCurrent(CurrentUnit.AMPS));
+        long now = System.currentTimeMillis();
+        if (now - lastTelemetryTimeMs > 100) {
+            lastTelemetryTimeMs = now;
+            telemetry.addData("Intake:BallCount", ballCount);
+            telemetry.addData("Intake:Motor1 Current", motor1.getCurrent(CurrentUnit.AMPS));
+            telemetry.addData("Intake:Motor2 Current", motor2.getCurrent(CurrentUnit.AMPS));
+        }
     }
 }

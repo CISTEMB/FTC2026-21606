@@ -15,41 +15,35 @@ public class Ramp extends SubsystemBase {
     public static double kMiddlePose = 0.6;
     public static double kUpPose = 0.3;
 
-
     //Hardware
     private final Servo servo;
     private final Servo servo2;
+    private double lastSetPosition = -1.0;
 
     public Ramp(HardwareMap hw) {
         servo = hw.get(Servo.class, "RampMotor");
         servo2 = hw.get(Servo.class, "Ramp2Servo");
 
         servo.setDirection(Servo.Direction.REVERSE);
+    }
 
-
-        //Helpers
-
+    public void setPosition(double targetPosition) {
+        if (Math.abs(targetPosition - lastSetPosition) > 0.0005) {
+            servo.setPosition(targetPosition);
+            servo2.setPosition(targetPosition);
+            lastSetPosition = targetPosition;
+        }
     }
 
     public Command up() {
-        return Commands.run(() -> {
-            servo.setPosition(kUpPose);
-            servo2.setPosition(kUpPose);
-        }, this);
+        return Commands.run(() -> setPosition(kUpPose), this);
     }
 
     public Command middle() {
-        return Commands.run(() -> {
-            servo.setPosition(kMiddlePose);
-            servo2.setPosition(kMiddlePose);
-        }, this);
+        return Commands.run(() -> setPosition(kMiddlePose), this);
     }
 
     public Command down() {
-        return Commands.run(() -> {
-            servo.setPosition(kDownPose);
-            servo2.setPosition(kDownPose);
-        }, this);
+        return Commands.run(() -> setPosition(kDownPose), this);
     }
-
 }
