@@ -1,11 +1,8 @@
 package org.firstinspires.ftc.teamcode.Commands;
 
-import static org.firstinspires.ftc.teamcode.pedro.Drawing.panelsField;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
-import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.util.Debouncer;
@@ -93,7 +90,7 @@ public class AlignWithTargetCommand extends CommandBase {
         goalTurretAngle = Math.max(-135.0, Math.min(180.0, goalTurretAngle));
 
         // Apply tracking
-        turret.setAngleRaw(goalTurretAngle);
+        turret.setTurretAngle(goalTurretAngle);
 
         // Alignment check: prioritize vision for fine confirmation if valid, otherwise check true potentiometer angle vs goal
         boolean currentlyAligned;
@@ -110,7 +107,7 @@ public class AlignWithTargetCommand extends CommandBase {
             telemetry.addData("Align: True Angle", String.format(Locale.US, "%.1f deg", turret.getTrueTurretAngle()));
             telemetry.addData("Align: Error", String.format(Locale.US, "%.1f deg", turret.getAngleErrorDegrees()));
             telemetry.addData("Align: isAligned", isAligned);
-            telemetry.addData("Align: Robot Pose", String.format(Locale.US, "%.1f, %.1f, %.1f deg", 
+            telemetry.addData("Align: Robot Pose", String.format(Locale.US, "%.1f, %.1f, %.1f deg",
                     robotPose.x(), robotPose.y(), robotHeadingDegrees));
             telemetry.addData("Align: Target", String.format(Locale.US, "%.1f, %.1f", target.x(), target.y()));
             telemetry.addData("Align:angleToGoalField", angleToGoalField);
@@ -118,15 +115,9 @@ public class AlignWithTargetCommand extends CommandBase {
         }
         panelsField.moveCursor(robotPose.x(), robotPose.y()); //move cursor
         panelsField.setCursorHeading(vision.cameraHeadingRad); //rotate future shapes (radians via setCursorHeading)
-        panelsField.line(20.0, drive.getTargetDistance());
+        if (drive != null) {
+            panelsField.line(20.0, drive.getTargetDistance());
+        }
 
-    }
-
-    @Override
-    public boolean isFinished() {
-        return false;
-    }
-    public boolean isAligned() {
-        return isAligned;
     }
 }

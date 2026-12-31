@@ -1,13 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.field.Style;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.Commands.AnalogTurretCommand;
-import org.firstinspires.ftc.teamcode.Commands.AutoAlignRyan;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
-import org.firstinspires.ftc.teamcode.pedro.Drawing;
+
 
 @Configurable
 public abstract class TeleOp extends RobotBase {
@@ -48,7 +46,7 @@ public abstract class TeleOp extends RobotBase {
 
         // Gamepad 1
         commandGamepad1.back().whenPressed(drive.setForward());
-        commandGamepad1.start().whenPressed(drive.setPose(new Pose(70.75,70.75,Math.toRadians(270))));
+        commandGamepad1.start().whenPressed(drive.setPose(new Pose(70.75, 70.75, Math.toRadians(270))));
         commandGamepad1.leftBumper().whileHeld(IntakeOut());
         commandGamepad1.dpadUp().whenPressed(ramp.up());
         commandGamepad1.dpadDown().whenPressed(ramp.down());
@@ -69,7 +67,5 @@ public abstract class TeleOp extends RobotBase {
                         new AnalogTurretCommand(turret, gamepad2)
                 ));
         commandGamepad2.x().whileHeld(feeder.in());
-        //commandGamepad1.a().whileHeld(new AutoAlignRyan(() -> isRed, drive, joinedTelemetry));
-
     }
 }

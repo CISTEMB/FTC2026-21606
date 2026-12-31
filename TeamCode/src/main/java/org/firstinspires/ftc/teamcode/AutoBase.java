@@ -33,10 +33,6 @@ public abstract class AutoBase extends RobotBase {
         return pose;
     }
 
-    public Pose flipPose(double x, double y) {
-        return flipPose(new Pose(x, y));
-    }
-
     public Pose flipPose(double x, double y, double degrees) {
         return flipPose(DEGREE_POSES.of(x, y, degrees));
     }

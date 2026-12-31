@@ -8,9 +8,9 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 public class CommandGamepad extends GamepadEx {
     /**
      * The constructor, that contains the gamepad object from the
-     * opmode.
+     * opMode.
      *
-     * @param gamepad the gamepad object from the opmode
+     * @param gamepad the gamepad object from the opMode
      */
     public CommandGamepad(Gamepad gamepad) {
         super(gamepad);

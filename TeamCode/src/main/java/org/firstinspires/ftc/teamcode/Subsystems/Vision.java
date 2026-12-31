@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import static java.lang.Math.tan;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -17,12 +15,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-
+@Configurable
 public class Vision extends SubsystemBase {
     public enum Pipeline {
         kBlueOnly(1),
-        kRedOnly(2),
-        kBoth(3);
+        kRedOnly(2);
 
         public final int pipeline;
 
@@ -46,21 +43,21 @@ public class Vision extends SubsystemBase {
     public static double visionAlpha = 0.10;  // 10% vision blend per valid frame
     public static double maxZDeviation = 0.08;  // Reject frames if Z deviation > 0.08 meters
     public static double maxTurretVel = 120.0; // Reject frames during fast turret sweeps
+    public static boolean megaTag2Enabled = true;
+
 
     // Hardware
     private final Limelight3A limelight;
     private Drive drive;
-    private Turret turret;
+    private final Turret turret;
     //
     private LLResult lastResult;
     private final Telemetry telemetry;
-    private static boolean megaTag2Enabled = true;
 
     // Update Limelight orientation in background to remove lag in main loop
     private final ExecutorService limelightExecutor = Executors.newSingleThreadExecutor();
     private double lastSentHeadingDeg = Double.NaN;
     private long lastSentHeadingTimeMs = 0;
-    private long lastTelemetryTimeMs = 0;
     public double cameraHeadingRad;
 
     public Vision(HardwareMap hw, Telemetry telemetry) {
@@ -121,9 +118,9 @@ public class Vision extends SubsystemBase {
         return lastResult.getPipelineIndex();
     }
 
-    public boolean updatePoseWithMegaTag2() {
+    public void updatePoseWithMegaTag2() {
         if (drive == null || drive.getFollower() == null || !isValid()) {
-            return false;
+            return;
         }
 
         Pose3D camPose = lastResult.getBotpose_MT2();
@@ -133,7 +130,7 @@ public class Vision extends SubsystemBase {
         boolean turretSteady = Math.abs(turretVel) < maxTurretVel;
 
         if (!enoughTags || !hiveAtRest || !turretSteady) {
-            return false;
+            return;
         }
 
         double robotHeadingRad = drive.getFollower().pose().heading();
@@ -146,7 +143,7 @@ public class Vision extends SubsystemBase {
 
         // Check field bounds
         if (camFieldX < 0 || camFieldX > 144 || camFieldY < 0 || camFieldY > 144) {
-            return false;
+            return;
         }
 
         // Rotate camera to turret offset into field coordinates
@@ -154,7 +151,7 @@ public class Vision extends SubsystemBase {
                 - camYOffset * Math.sin(cameraHeadingRad);
         double camOffsetY =
                 camXOffset * Math.sin(cameraHeadingRad)
-                + camYOffset * Math.cos(cameraHeadingRad);
+                        + camYOffset * Math.cos(cameraHeadingRad);
 
         // Rotate turret to robot-center offset into field coordinates
         double turretOffsetX = turretXOffset * Math.cos(robotHeadingRad)
@@ -171,7 +168,6 @@ public class Vision extends SubsystemBase {
                 current.y() * (1.0 - visionAlpha) + visionRobotY * visionAlpha,
                 current.heading()
         ));
-        return true;
     }
 
     public double getHorizontalAngle() {

@@ -21,19 +21,18 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Drawing;
-import org.firstinspires.ftc.teamcode.Subsystems.Vision;
 
 @Configurable
 public class Drive extends SubsystemBase {
     public static double kSlowModeMulti = .5;
+    public static double headingOffset_Rad = 0.0;
+
     private final Follower follower;
     private final Telemetry telemetry;
-    protected Vision vision;
     private final InterpLUT rpmLookup = new InterpLUT();
     private boolean isRedAlliance = true;
     private boolean targetAudienceSide = true;
 
-    private double headingOffset_Rad = 0.0;
 
     public Drive(HardwareMap hw, Telemetry telemetry) {
         this.follower = Constants.create(hw);
@@ -69,7 +68,7 @@ public class Drive extends SubsystemBase {
     }
 
     public double getTargetDistance() {
-        if (this != null && getFollower() != null) {
+        if (getFollower() != null) {
             Pose robot = getFollower().pose();
             Pose target = getActiveTarget();
             if (robot != null && target != null) {

@@ -44,22 +44,20 @@ public class PanelsGamepadUtil {
         if (manager.getShare()) physical.back = true;
         if (manager.getPs()) physical.guide = true;
 
-        if (manager.getLeftStick() != null) {
-            if (Math.abs(manager.getLeftStick().getX()) > 0.05) {
-                physical.left_stick_x = (float) manager.getLeftStick().getX();
-            }
-            if (Math.abs(manager.getLeftStick().getY()) > 0.05) {
-                physical.left_stick_y = (float) manager.getLeftStick().getY();
-            }
+        manager.getLeftStick();
+        if (Math.abs(manager.getLeftStick().getX()) > 0.05) {
+            physical.left_stick_x = (float) manager.getLeftStick().getX();
+        }
+        if (Math.abs(manager.getLeftStick().getY()) > 0.05) {
+            physical.left_stick_y = (float) manager.getLeftStick().getY();
         }
 
-        if (manager.getRightStick() != null) {
-            if (Math.abs(manager.getRightStick().getX()) > 0.05) {
-                physical.right_stick_x = (float) manager.getRightStick().getX();
-            }
-            if (Math.abs(manager.getRightStick().getY()) > 0.05) {
-                physical.right_stick_y = (float) manager.getRightStick().getY();
-            }
+        manager.getRightStick();
+        if (Math.abs(manager.getRightStick().getX()) > 0.05) {
+            physical.right_stick_x = (float) manager.getRightStick().getX();
+        }
+        if (Math.abs(manager.getRightStick().getY()) > 0.05) {
+            physical.right_stick_y = (float) manager.getRightStick().getY();
         }
     }
 }

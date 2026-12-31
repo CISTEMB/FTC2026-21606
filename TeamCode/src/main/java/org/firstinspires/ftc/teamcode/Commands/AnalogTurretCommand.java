@@ -3,8 +3,8 @@ package org.firstinspires.ftc.teamcode.Commands;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandBase;
+
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
-import java.util.function.DoubleSupplier;
 
 @Configurable
 public class AnalogTurretCommand extends CommandBase {
@@ -25,11 +25,7 @@ public class AnalogTurretCommand extends CommandBase {
         }
 
         double targetAngle = rawInput * Turret.kMaxTurretTurn;
-        turret.setAngleRaw(targetAngle);
+        turret.setTurretAngle(targetAngle);
     }
 
-    @Override
-    public boolean isFinished() {
-        return false;
-    }
 }

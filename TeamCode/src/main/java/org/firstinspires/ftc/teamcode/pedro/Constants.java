@@ -71,6 +71,6 @@ public class Constants {
                 new PinpointLocalizer(hardwareMap, localizerConfig),
                 new Mecanum(hardwareMap, drivetrainConfig),
                 new Foresight(foresightConfig)
-             );
+        );
     }
 }

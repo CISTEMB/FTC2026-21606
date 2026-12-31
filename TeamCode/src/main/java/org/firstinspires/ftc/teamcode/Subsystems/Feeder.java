@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
@@ -23,8 +21,6 @@ public class Feeder extends SubsystemBase {
         motor = hw.get(DcMotorEx.class, "FeederMotor");
 
 
-
-
         this.telemetry = telemetry;
 
     }
@@ -36,6 +32,7 @@ public class Feeder extends SubsystemBase {
                 this
         );
     }
+
     public Command stage() {
         return Commands.runEnd(
                 () -> motor.setPower(.3),
@@ -43,6 +40,7 @@ public class Feeder extends SubsystemBase {
                 this
         );
     }
+
     public Command stall() {
         return Commands.runEnd(
                 () -> motor.setPower(-0.09),
@@ -51,6 +49,7 @@ public class Feeder extends SubsystemBase {
 
         );
     }
+
     public Command out() {
         return Commands.runEnd(
                 () -> motor.setPower(-1),

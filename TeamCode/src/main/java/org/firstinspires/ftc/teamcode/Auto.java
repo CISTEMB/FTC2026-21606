@@ -3,35 +3,62 @@ package org.firstinspires.ftc.teamcode;
 import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 
 public abstract class Auto extends AutoBase {
 
-    @Autonomous(group = "Red", name = "Red2TiltAuto")
-    @Disabled
+    protected boolean startOnAudienceSide = true;
+
+    @Autonomous(group = "Red", name = "RedAuto", preselectTeleOp = "TeleOpRed")
     public static class RedAuto extends Auto {
+        @Override
         public void initialize() {
             setRedAlliance();
             super.initialize();
-            drive.getFollower().setPose(start);
+            selectStartingSide();
         }
     }
 
-    @Autonomous(group = "Blue", name = "Blue2TiltAuto")
-    @Disabled
+    @Autonomous(group = "Blue", name = "BlueAuto", preselectTeleOp = "TeleOpBlue")
     public static class BlueAuto extends Auto {
         @Override
         public void initialize() {
             setBlueAlliance();
             super.initialize();
-            drive.getFollower().setPose(start);
+            selectStartingSide();
+        }
+    }
+
+    protected void selectStartingSide() {
+        boolean visionDetected = false;
+
+        while (!isStarted() && !isStopRequested()) {
+            if (!visionDetected) {
+                // Auto-detect starting side using Limelight pose
+                LLResult result = vision.getLatestResult();
+                if (result != null && result.isValid() && result.getBotposeTagCount() > 0) {
+                    Pose3D camPose = result.getBotpose_MT2();
+                    if (camPose != null) {
+                        double fieldX = camPose.getPosition().toUnit(DistanceUnit.INCH).x + 72.0;
+                        startOnAudienceSide = (fieldX < 72.0);
+                        visionDetected = true;
+                    }
+                }
+            }
+
+            telemetry.addData("Alliance", isRed ? "Red" : "Blue");
+            telemetry.addData("Starting Side", startOnAudienceSide ? "Audience" : "Scoring");
+            telemetry.update();
         }
     }
 
@@ -69,52 +96,70 @@ public abstract class Auto extends AutoBase {
         return Paths.line(point4, point5).tangent();
     }
 
+    private Command AudienceAutoCommand() {
+        return Commands.sequence(
+                shootForSeconds(2.5),
+                Commands.deadline(
+                        Commands.sequence(
+                                new FollowPathCommand(drive.getFollower(), startToGarden()),
+                                new WaitCommand(750)
+                        ),
+                        intake.in()
+                ),
+                new FollowPathCommand(drive.getFollower(), gardenToShoot()),
+                shootForSeconds(2.5),
+                Commands.deadline(
+                        Commands.sequence(
+                                new FollowPathCommand(drive.getFollower(), shootToFlower()),
+                                new WaitCommand(750)
+                        ),
+                        intake.in(),
+                        ramp.down()
+                ),
+                new FollowPathCommand(drive.getFollower(), gardenToShoot()),
+                shootForSeconds(2.5),
+                new FollowPathCommand(drive.getFollower(), shootToPark())
+        );
+    }
+
+    private Command ScoringAutoCommand() {
+        return Commands.sequence(
+                shootForSeconds(2.5),
+                Commands.deadline(
+                        Commands.sequence(
+                                new FollowPathCommand(drive.getFollower(), shootToFlower()),
+                                new WaitCommand(750)
+                        ),
+                        intake.in(),
+                        ramp.down()
+                ),
+                new FollowPathCommand(drive.getFollower(), flowerToShoot()),
+                shootForSeconds(3),
+                new FollowPathCommand(drive.getFollower(), shootToPark())
+        );
+    }
+
     @Override
     protected void configureCommands() {
         schedule(
-            Commands.sequence(
-                new WaitUntilCommand(this::isStarted),
-                Commands.parallel(
-                    visionAlign(() -> 1000),
-                    Commands.sequence(
-                        // Shoot preloaded
-                        shootForSeconds(2.5),
-
-                        Commands.deadline(
-                            Commands.sequence(
-                                new FollowPathCommand(drive.getFollower(), startToGarden()),
-                                new WaitCommand(750) 
-                            ),
-                            intake.in()
-                        ),
-
-                        new FollowPathCommand(drive.getFollower(), gardenToShoot()),
-                        shootForSeconds(2.5),
-
-                        Commands.deadline(
-                            Commands.sequence(
-                                new FollowPathCommand(drive.getFollower(), shootToFlower()),
-                                new WaitCommand(750) 
-                            ),
-                            intake.in(),
-                            ramp.down()
-                        ),
-
-                        new FollowPathCommand(drive.getFollower(), flowerToShoot()),
-                        shootForSeconds(2.5),
-
-                        // park
-                        new FollowPathCommand(drive.getFollower(), shootToPark())
-                    )
+                Commands.sequence(
+                        new WaitUntilCommand(this::isStarted),
+                        Commands.parallel(
+                                visionAlign(() -> 1000),
+                                new ConditionalCommand(
+                                        AudienceAutoCommand(),
+                                        ScoringAutoCommand(),
+                                        () -> startOnAudienceSide
+                                )
+                        )
                 )
-            )
         );
     }
 
     private Command shootForSeconds(double seconds) {
         return Commands.race(
-            AutoShoot(),
-            new WaitCommand((long) (seconds * 1000))
+                AutoShoot(),
+                new WaitCommand((long) (seconds * 1000))
         );
     }
 }

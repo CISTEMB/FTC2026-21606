@@ -3,14 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 
 import org.firstinspires.ftc.teamcode.Commands.AlignWithTargetCommand;
-import org.firstinspires.ftc.teamcode.Commands.AnalogTurretCommand;
 import org.firstinspires.ftc.teamcode.Libs.CommandGamepad;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
@@ -27,8 +25,8 @@ import java.util.function.DoubleSupplier;
 
 @Configurable
 public abstract class RobotBase extends CommandOpMode {
-    public static double kTestRPM = 2000;
-
+    public static double kTestRPM;
+    public static boolean kTestMode;
     protected boolean isRed = false;
 
     // Subsystems
@@ -65,9 +63,9 @@ public abstract class RobotBase extends CommandOpMode {
         turret = new Turret(hardwareMap, joinedTelemetry);
         vision = new Vision(hardwareMap, joinedTelemetry, drive, turret);
         feeder = new Feeder(hardwareMap, joinedTelemetry);
-        hood = new Hood(hardwareMap, joinedTelemetry);
-        lights = new Lights(hardwareMap, joinedTelemetry);
-        ramp = new Ramp(hardwareMap, joinedTelemetry);
+        hood = new Hood(hardwareMap);
+        lights = new Lights(hardwareMap);
+        ramp = new Ramp(hardwareMap);
 
         configureCommands();
     }
@@ -96,7 +94,7 @@ public abstract class RobotBase extends CommandOpMode {
     }
 
     // Commands
-    
+
 
     public Command visionAlign(DoubleSupplier rpmSupplier) {
         return Commands.parallel(
@@ -120,39 +118,48 @@ public abstract class RobotBase extends CommandOpMode {
 
     public Command AutoShoot() {
         return Commands.sequence(
-            Commands.runOnce(() -> {
-                latchedDistance = drive.getTargetDistance();
-                latchedRPM = drive.getShooterRPM();
-            }),
-            Commands.race(
-                visionAlign(() -> {
-                    double rpm = drive.getShooterRPM();
-                    if (rpm < 0.1) {
-                        return latchedRPM;
+                Commands.runOnce(() -> {
+                    latchedDistance = drive.getTargetDistance();
+                    if (kTestMode) {
+                        latchedRPM = kTestRPM;
+                    } else {
+                        latchedRPM = drive.getShooterRPM();
                     }
-                    latchedRPM = rpm;
-                    return latchedRPM;
                 }),
-                new RepeatCommand(
-                    Commands.race(
-                        new ConditionalCommand(
-                                hood.up(),
-                                hood.down(),
-                                () -> latchedDistance > 110
-                        ),
-                        Commands.sequence(
-                            Commands.race(
-                                    feeder.stage(),
-                                    Commands.waitUntil(() -> shooter.isAtGoalRPM())
-                            ),
-                            Commands.parallel(
-                                    intake.feed(),
-                                    feeder.in()
-                            ).interruptOn(() -> shooter.hasShoot())
+                Commands.race(
+                        visionAlign(() -> {
+                            double rpm;
+                            if (kTestMode) {
+                                rpm = kTestRPM;
+                            } else {
+                                rpm = drive.getShooterRPM();
+                            }
+                            if (rpm < 0.1) {
+                                return latchedRPM;
+                            }
+                            latchedRPM = rpm;
+                            return latchedRPM;
+                        }),
+                        new RepeatCommand(
+                                Commands.race(
+                                        new ConditionalCommand(
+                                                hood.up(),
+                                                hood.down(),
+                                                () -> latchedDistance > 110
+                                        ),
+                                        Commands.sequence(
+                                                Commands.race(
+                                                        feeder.stage(),
+                                                        Commands.waitUntil(() -> shooter.isAtGoalRPM())
+                                                ),
+                                                Commands.parallel(
+                                                        intake.feed(),
+                                                        feeder.in()
+                                                ).interruptOn(() -> shooter.hasShoot())
+                                        )
+                                )
                         )
-                    )
                 )
-            )
         );
     }
 }
