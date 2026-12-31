@@ -25,7 +25,7 @@ public class AnalogTurretCommand extends CommandBase {
         }
 
         double targetAngle = rawInput * Turret.kMaxTurretTurn;
-        turret.setTurretAngle(targetAngle);
+        turret.setAngleRaw(targetAngle);
     }
 
     @Override

@@ -19,7 +19,7 @@ public class Shooter extends SubsystemBase {
     //Constants
     public static double kStP = 0.025;
     public static double kStF = 0.005;
-    public static double kGoalRPM = 3000;
+    public double kGoalRPM = 2000;
     public static double kAtGoalPercentError = 0.025;
     public double kVelocityDipPercent = 0.1;
 

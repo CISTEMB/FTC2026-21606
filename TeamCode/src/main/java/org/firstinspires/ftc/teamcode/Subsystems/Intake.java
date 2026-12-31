@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -14,9 +15,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
-
+@Configurable
 public class Intake extends SubsystemBase {
-
+    public static double kIn = 0.8;
     // Hardware
     private final DcMotorEx motor1;
     private final DcMotorEx motor2;
@@ -64,8 +65,8 @@ public class Intake extends SubsystemBase {
 
     public Command in() {
         return Commands.runEnd(() -> {
-            motor1.setPower(0.6);
-            motor2.setPower(0.8);
+            motor1.setPower(kIn);
+            motor2.setPower(kIn);
         }, () -> {
             motor1.setPower(0.0);
             motor2.setPower(0.0);

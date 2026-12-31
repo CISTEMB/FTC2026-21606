@@ -12,9 +12,9 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 @Configurable
 public class Hood extends SubsystemBase {
     //constants
-    public static  final double kDownPose = 0;
-    public static final double kMiddlePose =.2;
-    public static  final double kUpPose = 0.35; //5 teeth
+    public static double kDownPose = 0.83;
+    public static double kMiddlePose =0.78;
+    public static double kUpPose = 0.72;
 
     //Hardware
     private final Servo servo;

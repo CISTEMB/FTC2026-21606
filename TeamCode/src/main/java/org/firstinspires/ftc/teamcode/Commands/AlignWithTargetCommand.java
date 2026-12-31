@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode.Commands;
 
+import static org.firstinspires.ftc.teamcode.pedro.Drawing.panelsField;
+
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.field.FieldManager;
+import com.bylazar.field.PanelsField;
+import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.util.Debouncer;
@@ -15,6 +20,8 @@ import java.util.function.BooleanSupplier;
 
 @Configurable
 public class AlignWithTargetCommand extends CommandBase {
+    private final FieldManager panelsField = PanelsField.INSTANCE.getField();
+
     public static double kDebouncerSeconds = 0.25;
     private final Debouncer onTargetDebouncer = new Debouncer(kDebouncerSeconds * 1000, Debouncer.DebounceType.Both);
     private final Turret turret;
@@ -38,7 +45,7 @@ public class AlignWithTargetCommand extends CommandBase {
     public void initialize() {
         onTargetDebouncer.reset(false);
         isAligned = false;
-        goalTurretAngle = turret.getTurretAngle();
+        goalTurretAngle = turret.getTrueTurretAngle();
     }
 
     @Override
@@ -46,8 +53,25 @@ public class AlignWithTargetCommand extends CommandBase {
         Pose robotPose = drive != null ? drive.getPose() : (vision != null && vision.getDrive() != null ? vision.getDrive().getPose() : null);
         if (robotPose == null || vision == null) return;
 
-        // Active target point from Vision (What Hive is Up)
-        Pose target = vision.getActiveTarget();
+        // Determine active cell target based on Y field position:
+        boolean red = isRed.getAsBoolean();
+        double robotY = robotPose.y();
+        Pose target;
+
+        if (robotY < 48.0) {
+            target = red ? Vision.redScoringCell : Vision.blueScoringCell;
+        } else if (robotY > 96.0) {
+            target = red ? Vision.redAudienceCell : Vision.blueAudienceCell;
+        } else {
+            // Neutral Zone (48 <= Y <= 96): No active target cell
+            goalTurretAngle = 0.0;
+            turret.setTurretAngle(goalTurretAngle);
+            isAligned = false;
+            if (telemetry != null) {
+                telemetry.addData("Align: Target", "NEUTRAL (48-96 in) - No Target");
+            }
+            return;
+        }
 
 
         double dx = target.x() - robotPose.x();
@@ -59,46 +83,60 @@ public class AlignWithTargetCommand extends CommandBase {
         // Get robot heading in degrees
         double robotHeadingDegrees = Math.toDegrees(robotPose.heading());
 
-        // Relative angle for the turret (TargetFieldAngle - RobotHeading = Counterclockwise offset)
-        double relativeAngleCCW = angleToGoalField - robotHeadingDegrees;
-
-        // Keep turret between 0, 360
-        while (relativeAngleCCW > 0) relativeAngleCCW -= 360.0;
-        while (relativeAngleCCW < 360) relativeAngleCCW += 360.0;
+        // Relative angle for the turret wrapped to [-135, 180] using constant-time math
+        double relativeCCWAngle = Math.IEEEremainder(angleToGoalField - robotHeadingDegrees, 360.0);
 
         // Flip Angle Sign since turret clockwise is positive
-        goalTurretAngle = relativeAngleCCW;
+        goalTurretAngle = -relativeCCWAngle;
 
-        // Apply turret limits
-        goalTurretAngle = Math.max(-Turret.kMaxTurretTurn, Math.min(Turret.kMaxTurretTurn, goalTurretAngle));
+        // Apply turret limits [-135, 180]
+        goalTurretAngle = Math.max(-135.0, Math.min(180.0, goalTurretAngle));
 
         // Apply tracking
-        turret.setTurretAngle(goalTurretAngle);
+        turret.setAngleRaw(goalTurretAngle);
 
-        // Alignment check: prioritize vision for fine confirmation if valid, otherwise check if turret is at the calculated target angle.
+        // Alignment check: prioritize vision for fine confirmation if valid, otherwise check true potentiometer angle vs goal
         boolean currentlyAligned;
         if (vision.isValid()) {
             currentlyAligned = vision.isAligned();
         } else {
-            currentlyAligned = Math.abs(turret.getTurretAngle() - goalTurretAngle) < 2.5;
+            currentlyAligned = Math.abs(turret.getTrueTurretAngle() - goalTurretAngle) < 2.5;
         }
 
         isAligned = onTargetDebouncer.calculate(currentlyAligned);
 
         if (telemetry != null) {
             telemetry.addData("Align: Goal Angle", goalTurretAngle);
+            telemetry.addData("Align: True Angle", String.format(Locale.US, "%.1f deg", turret.getTrueTurretAngle()));
+            telemetry.addData("Align: Error", String.format(Locale.US, "%.1f deg", turret.getAngleErrorDegrees()));
             telemetry.addData("Align: isAligned", isAligned);
             telemetry.addData("Align: Robot Pose", String.format(Locale.US, "%.1f, %.1f, %.1f deg", 
                     robotPose.x(), robotPose.y(), robotHeadingDegrees));
             telemetry.addData("Align: Target", String.format(Locale.US, "%.1f, %.1f", target.x(), target.y()));
+            telemetry.addData("Align:angleToGoalField", angleToGoalField);
+
         }
+        double oldCursorHeading = panelsField.getCursorHeading();
+        double oldCursorX = panelsField.getCursorX();
+        double oldCursorY = panelsField.getCursorY();
+        panelsField.moveCursor(robotPose.x(), robotPose.y()); //move cursor
+        panelsField.setCursorHeading(angleToGoalField); //rotate future shapes (radians via setCursorHeading)
+        panelsField.line(20.0, vision.getTargetDistance());
+
+        // Draw target
+        panelsField.moveCursor(target.x(), target.y()); //move cursor
+        panelsField.rect(15,5);
+
+
+        panelsField.moveCursor(oldCursorX, oldCursorY); //move cursor
+        panelsField.setCursorHeading(0); //rotate future shapes (radians via setCursorHeading)
+
     }
 
     @Override
     public boolean isFinished() {
         return false;
     }
-
     public boolean isAligned() {
         return isAligned;
     }

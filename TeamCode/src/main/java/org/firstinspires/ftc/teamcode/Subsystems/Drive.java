@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.Command;
@@ -12,8 +14,11 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Libs.Commands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Drawing;
 
+@Configurable
 public class Drive extends SubsystemBase {
+    public static double kSlowModeMulti = .5;
     private final Follower follower;
     private final Telemetry telemetry;
     private double headingOffset_Rad = 0.0;
@@ -31,8 +36,8 @@ public class Drive extends SubsystemBase {
         return follower.pose();
     }
 
-    public void setPose(com.pedropathing.math.Pose pose) {
-        follower.setPose(pose);
+    public Command setPose(com.pedropathing.math.Pose pose) {
+         return Commands.runOnce(()-> follower.setPose(pose));
     }
 
     public void setHeadingOffset(double radians) {
@@ -42,6 +47,7 @@ public class Drive extends SubsystemBase {
     @Override
     public void periodic() {
         follower.update();
+        Drawing.drawDebug(follower);
     }
 
     public Command setForward() {
@@ -68,9 +74,9 @@ public class Drive extends SubsystemBase {
 
                     boolean slowMode = gamepad.right_trigger > 0.5;
                     if (slowMode) {
-                        forward *= 0.25;
-                        strafe *= 0.25;
-                        turn *= 0.15;
+                        forward *= kSlowModeMulti;
+                        strafe *= kSlowModeMulti;
+                        turn *= kSlowModeMulti;
                     }
 
                     double robotHeading = follower.pose().heading();

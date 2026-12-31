@@ -76,6 +76,7 @@ public abstract class RobotBase extends CommandOpMode {
 
     @Override
     public void run() {
+        org.firstinspires.ftc.teamcode.Libs.PanelsGamepadUtil.update(gamepad1, gamepad2);
         super.run();
         joinedTelemetry.update();
     }
@@ -90,7 +91,7 @@ public abstract class RobotBase extends CommandOpMode {
     public void setBlueAlliance() {
         vision.setAlliance(false);
         vision.setPipeline(Vision.Pipeline.kBlueOnly);
-        drive.setHeadingOffset(Math.toRadians(180));
+        drive.setHeadingOffset(Math.toRadians(270));
         isRed = false;
     }
 
@@ -121,11 +122,11 @@ public abstract class RobotBase extends CommandOpMode {
         return Commands.sequence(
             Commands.runOnce(() -> {
                 latchedDistance = vision.getTargetDistance();
-                latchedRPM = vision.getShooterRPM();
+                latchedRPM = kTestRPM;
             }),
             Commands.race(
                 visionAlign(() -> {
-                    double rpm = vision.getShooterRPM();
+                    double rpm = kTestRPM;
                     if (rpm < 0.1) {
                         return latchedRPM;
                     }

@@ -12,9 +12,9 @@ import org.firstinspires.ftc.teamcode.Libs.Commands;
 @Configurable
 public class Ramp extends SubsystemBase {
     //constants
-    public static  double kDownPose = 0.8;
+    public static double kDownPose = 0.8;
     public static double kMiddlePose = 0.6;
-    public static  double kUpPose = 0.3;
+    public static double kUpPose = 0.3;
 
 
     //Hardware
@@ -31,30 +31,29 @@ public class Ramp extends SubsystemBase {
         servo.setDirection(Servo.Direction.REVERSE);
 
 
-
-
         this.telemetry = telemetry;
 
     }
 
     public Command up() {
-        return Commands.run(()-> {
+        return Commands.run(() -> {
             servo.setPosition(kUpPose);
             servo2.setPosition(kUpPose);
         }, this);
     }
+
     public Command middle() {
-        return Commands.run(()-> {
+        return Commands.run(() -> {
             servo.setPosition(kMiddlePose);
             servo2.setPosition(kMiddlePose);
         }, this);
     }
 
-        public Command down() {
-            return Commands.run(()-> {
-                servo.setPosition(kDownPose);
-                servo2.setPosition(kDownPose);
-            }, this);
-        }
+    public Command down() {
+        return Commands.run(() -> {
+            servo.setPosition(kDownPose);
+            servo2.setPosition(kDownPose);
+        }, this);
+    }
 
 }

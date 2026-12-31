@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import android.provider.Settings;
+
+import com.bylazar.field.CanvasRotation;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
@@ -16,7 +19,7 @@ import com.pedropathing.paths.Path;
  */
 public class Drawing {
     public static final double ROBOT_RADIUS = 9.0;
-    private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
+    public static final FieldManager panelsField = PanelsField.INSTANCE.getField();
 
     private static final Style robotLook = new Style(
             "", "#3F51B5", 0.75
@@ -25,8 +28,10 @@ public class Drawing {
     /**
      * Prepares Panels Field using Pedro Pathing presets.
      */
+
     public static void init() {
         panelsField.setOffsets(PanelsField.INSTANCE.getPresets().getPEDRO_PATHING());
+
     }
 
     /**

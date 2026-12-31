@@ -134,11 +134,11 @@ public class Vision extends SubsystemBase {
     }
 
     public Pose getActiveTarget() {
-            if (isRedAlliance) {
-                return targetAudienceSide ? redAudienceCell : redScoringCell;
-            } else {
-                return targetAudienceSide ? blueAudienceCell : blueScoringCell;
-            }
+        if (isRedAlliance) {
+            return targetAudienceSide ? redAudienceCell : redScoringCell;
+        } else {
+            return targetAudienceSide ? blueAudienceCell : blueScoringCell;
+        }
     }
 
     public void setPipeline(Pipeline pipeline) {
@@ -262,18 +262,6 @@ public class Vision extends SubsystemBase {
 
             // Feed orientation in background without blocking main loop
             updateLimelightOrientationAsync(Math.toDegrees(cameraHeadingRad));
-
-            if (isValid() && !lastResult.getFiducialResults().isEmpty()) {
-                // Auto switch active cell based on primary visible AprilTag
-                int id = lastResult.getFiducialResults().get(0).getFiducialId();
-                if (isRedAlliance) {
-                    if (id >= 30 && id <= 33) targetAudienceSide = false;
-                    else if (id >= 34 && id <= 37) targetAudienceSide = true;
-                } else {
-                    if (id >= 38 && id <= 41) targetAudienceSide = true;
-                    else if (id >= 42 && id <= 45) targetAudienceSide = false;
-                }
-            }
 
             if (megaTag2Enabled) {
                 updatePoseWithMegaTag2();

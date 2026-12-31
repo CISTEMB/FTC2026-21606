@@ -45,7 +45,7 @@ public class Feeder extends SubsystemBase {
     }
     public Command stall() {
         return Commands.runEnd(
-                () -> motor.setPower(-.07),
+                () -> motor.setPower(-0.09),
                 () -> motor.setPower(0),
                 this
 
